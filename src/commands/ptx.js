@@ -150,6 +150,7 @@ export async function ptx(args) {
     const tokens = [];
     for (const match of text.matchAll(wordRegex)) {
       const word = match[0];
+      if (word.length === 0) continue;
       const key = ignoreCase ? word.toLowerCase() : word;
       const recordLine = text.slice(0, match.index).split("\n").length;
       const line = recordLine + lineOffset;

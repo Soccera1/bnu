@@ -37,13 +37,13 @@ const rssLimitBytes = parseByteSize(takeValue("--rss-limit") ?? "1536MiB");
 // ~120 MiB workloads.  Three GiB keeps those valid tests runnable while still
 // preventing the unbounded 11 GiB heap growth that motivated this guard.
 const memoryLimitBytes = parseByteSize(takeValue("--memory-limit") ?? "4GiB");
-const tarball = takeValue("--tarball") ?? join(root, "coreutils-9.11.tar.xz");
+const tarball = takeValue("--tarball") ?? join(root, "coreutils-9.12.tar.xz");
 const work = await mkdtemp(join(tmpdir(), "bnu-gnu-tests-"));
 // Root-only GNU tests deliberately drop to an unprivileged account. mkdtemp
 // creates this extraction parent as 0700, which otherwise makes every BNU
 // wrapper beneath it unreachable after the credential transition.
 await chmod(work, 0o755);
-const source = join(work, "coreutils-9.11");
+const source = join(work, "coreutils-9.12");
 const TTY_TESTS = new Set([
   "tests/misc/tty-eof.pl",
   "tests/stty/bad-speed.sh",
@@ -107,7 +107,11 @@ const DEFAULT_TESTS = [
   "tests/head/head.pl",
   "tests/join/join.pl",
   "tests/join/join-utf8.sh",
-  "tests/misc/comm.pl",
+  "tests/comm/comm.pl",
+  "tests/comm/dash-dash.sh",
+  "tests/env/env0-from.sh",
+  "tests/head/quote-headers.sh",
+  "tests/misc/uname-labeled.sh",
   "tests/misc/io-errors.sh",
   "tests/misc/tty-eof.pl",
   "tests/misc/xstrtol.pl",
@@ -1302,7 +1306,7 @@ async function installWrappers(dir) {
   const commandRoot = join(root, "src/commands");
   const bun = shellQuote(process.execPath);
   const metaFastPath = `if [ "$#" -eq 1 ] && [ "$1" = "--version" ]; then
-  text='bnu 9.11'
+  text='bnu 9.12'
   if ! printf '%s\\n' "$text" 2>/dev/null; then
     out=$(readlink /proc/$$/fd/1 2>/dev/null || :)
     if [ "$out" = /dev/full ]; then
@@ -1323,29 +1327,24 @@ fi
     const commandEntry = join(commandRoot, `${command}.js`);
     const commandUrl = pathToFileURL(commandEntry).href;
     const wrapperMetaFastPath = ["cksum", "df", "echo", "false", "test"].includes(command) ? "" : metaFastPath;
-    const script = command === "printenv"
+    const script = command === "printenv" || command === "env"
       ? `#!${process.execPath}
 import { readFileSync } from "node:fs";
+import { decodeSurrogateEscapedBytes } from ${JSON.stringify(pathToFileURL(join(root, "src/shared/common.js")).href)};
+import { runAsMain } from ${JSON.stringify(pathToFileURL(join(root, "src/shared/command.js")).href)};
 import command from ${JSON.stringify(commandUrl)};
 
 function rawScriptArgs() {
   try {
-    const parts = readFileSync("/proc/self/cmdline", "utf8").split("\\0").filter(Boolean);
-    const scriptIndex = parts.indexOf(Bun.argv[1]);
+    const parts = decodeSurrogateEscapedBytes(readFileSync("/proc/self/cmdline").subarray(0, -1)).split("\\0");
+    let scriptIndex = parts.indexOf(Bun.argv[1]);
+    if (scriptIndex === -1 && parts.length > 1) scriptIndex = 1;
     if (scriptIndex !== -1) return parts.slice(scriptIndex + 1);
   } catch {}
   return Bun.argv.slice(2);
 }
 
-process.exit(await command(rawScriptArgs()));
-`
-      : command === "env"
-      ? `#!/bin/sh
-${wrapperMetaFastPath}case "$1" in
-  ""|-*|*=*) exec ${bun} "${commandEntry}" "$@" ;;
-  *" "*) exec ${bun} "${commandEntry}" "$@" ;;
-  *) exec "$@" ;;
-esac
+await runAsMain(command, rawScriptArgs());
 `
       : command === "coreutils"
       ? `#!/bin/sh
@@ -1382,7 +1381,7 @@ use warnings;
 my $cwd_ok = defined eval { require Cwd; Cwd::getcwd(); };
 exit 0 if !$cwd_ok && @ARGV == 0;
 chdir "/" if !$cwd_ok;
-exec ${JSON.stringify(process.execPath)}, ${JSON.stringify(commandEntry)}, @ARGV;
+exec ${perlQuote(process.execPath)}, ${perlQuote(commandEntry)}, @ARGV;
 die "exec ls failed: $!\\n";
 `
       : `#!/bin/sh\n${wrapperMetaFastPath}exec ${bun} "${commandEntry}" "$@"\n`;
@@ -1403,6 +1402,7 @@ EBUSY='Device or resource busy'
 EEXIST='File exists'
 EISDIR='Is a directory'
 ENOENT='No such file or directory'
+ENXIO='No such device or address'
 ELOOP='Too many levels of symbolic links'
 ENOSPC='No space left on device'
 ENOTSUP='Operation not supported'
@@ -1443,6 +1443,10 @@ UINTMAX_OFLOW=18446744073709551616
 EOF
 `);
   await chmod(join(dir, "getlimits"), 0o755);
+}
+
+function perlQuote(value) {
+  return "'" + String(value).replaceAll("\\", "\\\\").replaceAll("'", "\\'") + "'";
 }
 
 function shellQuote(value) {
@@ -1556,7 +1560,7 @@ function testEnvironment(dir, test) {
     built_programs: process.env.BNU_GNU_BUILT_PROGRAMS || [...commandNames, "ginstall"].join(" "),
     CC: process.env.CC || "cc",
     CONFIG_HEADER: join(dir, "config.h"),
-    CU_TEST_NAME: `coreutils-9.11,${test.replace(/^\.\//, "").replaceAll("/", "-")}`,
+    CU_TEST_NAME: `coreutils-9.12,${test.replace(/^\.\//, "").replaceAll("/", "-")}`,
     EGREP: "grep -E",
     EXEEXT: "",
     fail: "0",
@@ -1564,13 +1568,13 @@ function testEnvironment(dir, test) {
     LC_ALL: "C",
     LOCALE_FR: process.env.LOCALE_FR || "fr_FR.iso88591",
     LOCALE_FR_UTF8: process.env.LOCALE_FR_UTF8 || "fr_FR.utf8",
-    PACKAGE_VERSION: "9.11",
+    PACKAGE_VERSION: "9.12",
     PATH: `${join(dir, "src")}:${process.env.PATH ?? ""}`,
     PERL: "perl",
     SHELL: process.env.SHELL || "/bin/sh",
     srcdir: dir,
     top_srcdir: dir,
-    VERSION: "9.11",
+    VERSION: "9.12",
   };
   if (expensive || veryExpensive) env.RUN_EXPENSIVE_TESTS = "yes";
   if (veryExpensive) env.RUN_VERY_EXPENSIVE_TESTS = "yes";

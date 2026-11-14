@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH DIRNAME "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH DIRNAME "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 dirname \- strip last component from file name
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ dirname \- strip last component from file name
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Output each NAME with its last non\-slash component and trailing slashes
 removed; if NAME contains no /'s, output '.' (meaning the current directory).
@@ -22,15 +22,17 @@ display this help and exit
 \X'tty: link https://www.gnu.org/software/coreutils/dirname#dirname--version'\fB\-\-version\fP\X'tty: link'
 output version information and exit
 .SH EXAMPLES
-.TP
+.PD 0
+.TP 27
 dirname /usr/bin/
 \-> "/usr"
-.TP
+.TP 27
 dirname dir1/str dir2/str
 \-> "dir1" followed by "dir2"
-.TP
+.TP 27
 dirname stdio.h
 \-> "."
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by David MacKenzie and Jim Meyering.

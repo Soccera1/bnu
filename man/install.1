@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH INSTALL "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH INSTALL "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 install \- copy files and set attributes
 .SH SYNOPSIS
@@ -17,7 +17,7 @@ install \- copy files and set attributes
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 This install program copies files (often just compiled) into destination
 locations you choose.  If you want to download and install a ready\-to\-use
@@ -107,18 +107,21 @@ output version information and exit
 The backup suffix is '~', unless set with \fB\-\-suffix\fR or SIMPLE_BACKUP_SUFFIX.
 The version control method may be selected via the \fB\-\-backup\fR option or through
 the VERSION_CONTROL environment variable.  Here are the values:
-.TP
+.PP
+.PD 0
+.TP 16
 none, off
 never make backups (even if \fB\-\-backup\fR is given)
-.TP
+.TP 16
 numbered, t
 make numbered backups
-.TP
+.TP 16
 existing, nil
 numbered if numbered backups exist, simple otherwise
-.TP
+.TP 16
 simple, never
 always make simple backups
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by David MacKenzie.

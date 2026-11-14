@@ -219,7 +219,7 @@ export function validateSortBatchSize(value) {
   if (value == null) return null;
   const text = String(value);
   if (!/^\d+$/.test(text)) {
-    if (/^\d/.test(text)) throw new UsageError(`invalid suffix in --batch-size argument '${text}'`);
+    if (/^\d/.test(text)) throw new UsageError(`invalid suffix in --batch-size argument ${localeQuotedEscapedDiagnostic(text)}`);
     throw new UsageError(`invalid --batch-size argument ${sortSizeDiagnosticQuote(text)}`);
   }
   const size = BigInt(text);
@@ -241,7 +241,7 @@ export function validateSortBufferSize(value, optionName = "--buffer-size") {
     return text;
   } catch (error) {
     if (error instanceof UsageError && error.message.startsWith(`${optionName} argument `)) throw error;
-    if (/^\d/.test(text)) throw new UsageError(`invalid suffix in ${optionName} argument '${text}'`);
+    if (/^\d/.test(text)) throw new UsageError(`invalid suffix in ${optionName} argument ${localeQuotedEscapedDiagnostic(text)}`);
     throw new UsageError(`invalid ${optionName} argument ${sortSizeDiagnosticQuote(text)}`);
   }
 }
@@ -265,7 +265,7 @@ export function parseSortBufferSize(text, optionName = "--buffer-size") {
   const scale = suffixScales[match[2]];
   if (!scale) throw new UsageError("invalid sort buffer size");
   const amount = BigInt(match[1]) * scale;
-  if (amount > 9223372036854775807n) throw new UsageError(`${optionName} argument '${text}' too large`);
+  if (amount > 9223372036854775807n) throw new UsageError(`${optionName} argument ${localeQuotedEscapedDiagnostic(text)} too large`);
   return amount;
 }
 
@@ -279,7 +279,7 @@ export function sortBufferForcesTemp(bufferSize, input) {
 }
 
 export function sortSizeDiagnosticQuote(value) {
-  return /^\d/.test(value) ? localeQuotedDiagnostic(value) : `'${value}'`;
+  return localeQuotedEscapedDiagnostic(value);
 }
 
 export function validateSortParallel(value) {
@@ -287,7 +287,7 @@ export function validateSortParallel(value) {
   const text = String(value);
   if (!/^\+?\d+$/.test(text)) {
     const message = /^\+?\d/.test(text) ? "invalid suffix in --parallel argument" : "invalid --parallel argument";
-    throw new UsageError(`${message} '${text}'`);
+    throw new UsageError(`${message} ${localeQuotedEscapedDiagnostic(text)}`);
   }
   const n = BigInt(text.replace(/^\+/, ""));
   if (n < 1n) throw new UsageError("number in parallel must be nonzero");

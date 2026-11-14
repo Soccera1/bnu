@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH CHROOT "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH CHROOT "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 chroot \- run command or interactive shell with special root directory
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ chroot \- run command or interactive shell with special root directory
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Run COMMAND with root directory set to NEWROOT.
 .TP
@@ -29,18 +29,21 @@ output version information and exit
 .PP
 If no command is given, run '"$SHELL" \fB\-i\fR' (default: '/bin/sh \fB\-i\fR').
 .SS "Exit status:"
-.TP
+.PP
+.PD 0
+.TP 5
 125
 if the chroot command itself fails
-.TP
+.TP 5
 126
 if COMMAND is found but cannot be invoked
-.TP
+.TP 5
 127
 if COMMAND cannot be found
-.TP
+.TP 5
 \-
 the exit status of COMMAND otherwise
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by Roland McGrath.

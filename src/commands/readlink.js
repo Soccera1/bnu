@@ -4,6 +4,7 @@ import { readlink } from "node:fs/promises";
 import { normalizeLongOptionByPrefix, normalizeLongOptionsByPrefix, parseOptions } from "../shared/common.js";
 import { UsageError, stderr, stdout } from "../shared/diagnostics.js";
 import { canonicalPath, readlinkErrorMessage, readlinkQuotedName } from "../shared/paths.js";
+import { quoteOutputName, terminalQuotingStyle } from "../shared/quoting.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
 export const READLINK_LONG_OPTIONS = ["canonicalize", "canonicalize-existing", "canonicalize-missing", "no-newline", "quiet", "silent", "verbose", "zero", "help", "version"];
@@ -32,6 +33,7 @@ export async function readlinkCmd(args) {
   if (!operands.length) throw new UsageError("missing operand", true);
   const sep = opts.n || opts["no-newline"] ? (operands.length > 1 ? (opts.z || opts.zero ? "\0" : "\n") : "") : (opts.z || opts.zero ? "\0" : "\n");
   const diagnostics = readlinkDiagnosticMode(args);
+  const quotingStyle = terminalQuotingStyle("readlink", opts.z || opts.zero);
   let status = 0;
   for (const file of operands) {
     let out;
@@ -41,7 +43,7 @@ export async function readlinkCmd(args) {
       } else {
         out = await readlink(file);
       }
-      stdout(out + sep);
+      stdout(quoteOutputName(out, quotingStyle) + sep);
     } catch (error) {
       if (diagnostics === "verbose") stderr(`readlink: ${readlinkQuotedName(file)}: ${readlinkErrorMessage(error)}\n`);
       status = 1;

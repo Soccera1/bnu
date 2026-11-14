@@ -3,6 +3,7 @@
 import { bufferPathBasename, isBytePath, localeQuotedEscapedDiagnostic } from "../shared/common.js";
 import { UsageError, stdout } from "../shared/diagnostics.js";
 import { rawOperandPlan } from "../shared/filesystem.js";
+import { quoteOutputName, terminalQuotingStyle } from "../shared/quoting.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
 export const BASENAME_LONG_OPTIONS = ["multiple", "suffix", "zero", "help", "version"];
@@ -47,16 +48,17 @@ export async function basename(args) {
   const suffix = opts.s ?? opts.suffix ?? (!opts.a && !opts.multiple && operands[1] ? operands[1] : "");
   const names = opts.a || opts.multiple || opts.s || opts.suffix ? effectiveOperands : [effectiveOperands[0]];
   const sep = opts.z || opts.zero ? "\0" : "\n";
+  const quotingStyle = terminalQuotingStyle("basename", sep === "\0");
   const output = names.map((name) => {
     if (isBytePath(name)) {
       let base = gnuBasenameBytes(name);
       const suffixBytes = Buffer.from(suffix);
       if (suffixBytes.length && !base.equals(suffixBytes) && base.subarray(-suffixBytes.length).equals(suffixBytes)) base = base.subarray(0, base.length - suffixBytes.length);
-      return base;
+      return quotingStyle === "literal" ? base : quoteOutputName(base, quotingStyle);
     }
     let base = gnuBasename(name);
     if (suffix && suffix !== base && base.endsWith(suffix)) base = base.slice(0, -suffix.length);
-    return base;
+    return quoteOutputName(base, quotingStyle);
   });
   stdout(output.some(isBytePath)
     ? Buffer.concat(output.flatMap((value) => [isBytePath(value) ? Buffer.from(value) : Buffer.from(value), Buffer.from(sep)]))

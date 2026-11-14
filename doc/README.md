@@ -1,7 +1,7 @@
 # BNU manual provenance
 
 The section-1 pages in [`man/`](../man/) and the Texinfo sources in this
-directory are adapted from the documentation in the GNU Coreutils 9.11 source
+directory are adapted from the documentation in the GNU Coreutils 9.12 source
 release. The compiled [`bnu.info`](bnu.info) manual is generated from
 [`bnu.texi`](bnu.texi).
 
@@ -34,7 +34,7 @@ LFS. To refresh the imported files, first ensure the LFS object is present, then
 install `tar`, Bun, and GNU Texinfo and run:
 
 ```sh
-git lfs pull --include=coreutils-9.11.tar.xz
+git lfs pull --include=coreutils-9.12.tar.xz
 bun run docs:import
 ```
 

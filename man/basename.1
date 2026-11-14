@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH BASENAME "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH BASENAME "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 basename \- strip directory and suffix from filenames
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ basename \- strip directory and suffix from filenames
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Print NAME with any leading directory components removed.
 If specified, also remove a trailing SUFFIX.
@@ -33,18 +33,20 @@ display this help and exit
 \X'tty: link https://www.gnu.org/software/coreutils/basename#basename--version'\fB\-\-version\fP\X'tty: link'
 output version information and exit
 .SH EXAMPLES
-.TP
+.PD 0
+.TP 32
 basename /usr/bin/sort
 \-> "sort"
-.TP
+.TP 32
 basename include/stdio.h .h
 \-> "stdio"
-.TP
+.TP 32
 basename \-s .h include/stdio.h
 \-> "stdio"
-.TP
+.TP 32
 basename \-a any/str1 any/str2
 \-> "str1" followed by "str2"
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by David MacKenzie.

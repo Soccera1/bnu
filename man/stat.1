@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH STAT "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH STAT "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 stat \- display file or file system status
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ stat \- display file or file system status
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Display file or file system status.
 .PP
@@ -48,158 +48,170 @@ The MODE argument of \fB\-\-cached\fR can be: always, never, or default.
 \&'default' will leave it up to the underlying file system.
 .PP
 The valid format sequences for files (without \fB\-\-file\-system\fR):
-.TP
+.PP
+.PD 0
+.TP 5
 %a
 permission bits in octal (see '#' and '0' printf flags)
-.TP
+.TP 5
 %A
 permission bits and file type in human readable form
-.TP
+.TP 5
 %b
 number of blocks allocated (see %B)
-.TP
+.TP 5
 %B
 the size in bytes of each block reported by %b
-.TP
+.TP 5
 %C
 SELinux security context string
-.TP
+.TP 5
 %d
 device number in decimal (st_dev)
-.TP
+.TP 5
 %D
 device number in hex (st_dev)
-.TP
+.TP 5
 %Hd
 major device number in decimal
-.TP
+.TP 5
 %Ld
 minor device number in decimal
-.TP
+.TP 5
 %f
 raw mode in hex
-.TP
+.TP 5
 %F
 file type
-.TP
+.TP 5
 %g
 group ID of owner
-.TP
+.TP 5
 %G
 group name of owner
-.TP
+.TP 5
 %h
 number of hard links
-.TP
+.TP 5
 %i
 inode number
-.TP
+.TP 5
 %m
 mount point
-.TP
+.TP 5
 %n
 file name
-.TP
+.TP 5
+%Qn
+quoted file name
+.TP 5
 %N
 quoted file name with dereference if symbolic link
-.TP
+.TP 5
 %o
 optimal I/O transfer size hint
-.TP
+.TP 5
 %s
 total size, in bytes
-.TP
+.TP 5
 %r
 device type in decimal (st_rdev)
-.TP
+.TP 5
 %R
 device type in hex (st_rdev)
-.TP
+.TP 5
 %Hr
 major device type in decimal, for character/block device special files
-.TP
+.TP 5
 %Lr
 minor device type in decimal, for character/block device special files
-.TP
+.TP 5
 %t
 major device type in hex, for character/block device special files
-.TP
+.TP 5
 %T
 minor device type in hex, for character/block device special files
-.TP
+.TP 5
 %u
 user ID of owner
-.TP
+.TP 5
 %U
 user name of owner
-.TP
+.TP 5
 %w
 time of file birth, human\-readable; \- if unknown
-.TP
+.TP 5
 %W
 time of file birth, seconds since Epoch; 0 if unknown
-.TP
+.TP 5
 %x
 time of last access, human\-readable
-.TP
+.TP 5
 %X
 time of last access, seconds since Epoch
-.TP
+.TP 5
 %y
 time of last data modification, human\-readable
-.TP
+.TP 5
 %Y
 time of last data modification, seconds since Epoch
-.TP
+.TP 5
 %z
 time of last status change, human\-readable
-.TP
+.TP 5
 %Z
 time of last status change, seconds since Epoch
+.PD
 .PP
 Valid format sequences for file systems:
-.TP
+.PP
+.PD 0
+.TP 5
 %a
 free blocks available to non\-superuser
-.TP
+.TP 5
 %b
 total data blocks in file system
-.TP
+.TP 5
 %c
 total file nodes in file system
-.TP
+.TP 5
 %d
 free file nodes in file system
-.TP
+.TP 5
 %f
 free blocks in file system
-.TP
+.TP 5
 %i
 file system ID in hex
-.TP
+.TP 5
 %l
 maximum length of filenames
-.TP
+.TP 5
 %n
 file name
-.TP
+.TP 5
+%Qn
+quoted file name
+.TP 5
 %s
 block size (for faster transfers)
-.TP
+.TP 5
 %S
 fundamental block size (for block counts)
-.TP
+.TP 5
 %t
 file system type in hex
-.TP
+.TP 5
 %T
 file system type in human readable form
+.PD
 .SS "--terse is equivalent to the following FORMAT:"
 .IP
-%n %s %b %f %u %g %D %i %h %t %T %X %Y %Z %W %o %C
+%Qn %s %b %f %u %g %D %i %h %t %T %X %Y %Z %W %o %C
 .SS "--terse --file-system is equivalent to the following FORMAT:"
 .IP
-%n %i %l %t %s %S %b %f %a %c %d
+%Qn %i %l %t %s %S %b %f %a %c %d
 .PP
 Your shell may have its own version of stat, which usually supersedes
 the version described here.  Please refer to your shell's documentation

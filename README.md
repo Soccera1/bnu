@@ -60,7 +60,7 @@ and Mach-O targets. Assembly/disassembly needs a shared LLVM library; C++
 demangling needs a C++ ABI library, and `grep -P` needs PCRE2. Cross-platform
 object-file support does not change the Linux host runtime baseline.
 
-The GNU compatibility harness uses the Coreutils 9.11 source tarball tracked
+The GNU compatibility harness uses the Coreutils 9.12 source tarball tracked
 through Git LFS. See [Testing](docs/testing.md#gnu-command-tests) for details.
 
 ## Command wrappers
@@ -83,7 +83,7 @@ The top-level `--help` output lists the available commands. Use
 ## Manuals
 
 BNU includes section-1 manual pages and an Info manual adapted from GNU
-Coreutils 9.11, with BNU-specific invocation, diagnostic, and extension notes.
+Coreutils 9.12, with BNU-specific invocation, diagnostic, and extension notes.
 Read them directly from a checkout with:
 
 ```sh
@@ -114,13 +114,11 @@ This switch affects diagnostic wording only; it does not change command
 semantics. It is enabled automatically by BNU's GNU compatibility test harness.
 
 For the original Coreutils commands, the compatibility target is the observable
-command-line behavior of GNU Coreutils 9.11. The upstream package contains 733 command-test scripts. The
-last complete host/QEMU matrix, recorded before the July 2026 single-call
-source refactor, passed 727 of them; the other six could not start the Bun
-runtime in the environment constructed by the test. The refactored command
-layout passes the current local bounded suite, including independent module
-coverage, but a fresh complete matrix has not yet been recorded in this
-checkout.
+command-line behavior of GNU Coreutils 9.12. The upstream package contains 761
+command-test scripts. The last complete host/QEMU matrix used Coreutils 9.11,
+before the July 2026 single-call source refactor: 727 of its 733 scripts passed,
+and six could not start the Bun runtime in the environment constructed by the
+test. A complete 9.12 matrix has not yet been recorded in this checkout.
 
 That result is useful test coverage, not a claim of complete equivalence.
 Individual scripts contain many cases, and the inventory does not cover every

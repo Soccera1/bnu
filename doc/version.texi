@@ -1,4 +1,4 @@
-@set UPDATED 28 July 2026
-@set UPDATED-MONTH July 2026
-@set EDITION 9.11
-@set VERSION 9.11
+@set UPDATED 15 November 2026
+@set UPDATED-MONTH November 2026
+@set EDITION 9.12
+@set VERSION 9.12

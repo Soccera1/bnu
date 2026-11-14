@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH CUT "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH CUT "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 cut \- remove sections from each line of files
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ cut \- remove sections from each line of files
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Print selected parts of lines from each FILE to standard output.
 .PP
@@ -62,15 +62,18 @@ Use one, and only one of \fB\-b\fR, \fB\-c\fR, \fB\-f\fR or \fB\-F\fR.  Each LIS
 range, or many ranges separated by commas.  Selected input is written
 in the same order that it is read, and is written exactly once.
 Each range is one of:
-.TP
+.PP
+.PD 0
+.TP 6
 N
 N'th byte, character or field, counted from 1
-.TP
+.TP 6
 N\-
 from N'th byte, character or field, to end of line
-.TP
+.TP 6
 N\-M
 from N'th to M'th (included) byte, character or field
+.PD
 .TP
 \fB\-M\fR
 from first to M'th (included) byte, character or field

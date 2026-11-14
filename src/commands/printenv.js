@@ -1,6 +1,8 @@
 #!/usr/bin/env bun
 
-import { writeEnvironment } from "../shared/common.js";
+import { decodeSurrogateEscapedBytes } from "../shared/common.js";
+import { initialEnvironmentEntries, writeEnvironmentEntries } from "../shared/environment.js";
+import { outputQuotingStyle, quoteOutputName, terminalQuotingStyle } from "../shared/quoting.js";
 import { UsageError, stdout } from "../shared/diagnostics.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
@@ -56,13 +58,21 @@ export async function printenv(args) {
     }
   }
   if (!operands.length) {
-    writeEnvironment(process.env, sep);
+    writeEnvironmentEntries(initialEnvironmentEntries(), sep, outputQuotingStyle("printenv", sep !== "\0"));
     return 0;
   }
   let code = 0;
+  const style = terminalQuotingStyle("printenv", sep === "\0");
+  const entries = initialEnvironmentEntries();
   for (const key of operands) {
-    if (process.env[key] == null) code = 1;
-    else stdout(`${process.env[key]}${sep}`);
+    const prefix = Buffer.from(`${key}=`);
+    const matches = key.includes("=") ? [] : entries.filter((entry) => entry.subarray(0, prefix.length).equals(prefix));
+    if (!matches.length) code = 1;
+    for (const entry of matches) {
+      const value = entry.subarray(prefix.length);
+      stdout(style === "literal" ? value : quoteOutputName(decodeSurrogateEscapedBytes(value), style));
+      stdout(sep);
+    }
   }
   return code;
 }

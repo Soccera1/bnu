@@ -1,6 +1,6 @@
 # QEMU test matrix
 
-The QEMU matrix runs the GNU coreutils 9.11 command-test inventory in isolated
+The QEMU matrix runs the GNU coreutils 9.12 command-test inventory in isolated
 Gentoo environments. It exists for cases that cannot be validated reliably on
 an ordinary development host, including root-only, SELinux, and SMACK tests.
 
@@ -42,7 +42,7 @@ scripts/setup-qemu-environments.sh --dry-run
 scripts/run-gnu-qemu-matrix.sh --dry-run
 ```
 
-The matrix payload also requires `coreutils-9.11.tar.xz` in the repository
+The matrix payload also requires `coreutils-9.12.tar.xz` in the repository
 root. Follow the download instructions in [Testing](testing.md#gnu-command-tests).
 
 There is no software-emulation fallback. The scripts require KVM and use
@@ -109,7 +109,7 @@ scripts/run-gnu-qemu-matrix.sh --setup
 Omit `--setup` after the guests have been provisioned. Each run rebuilds the
 payload from the current checkout and attaches it read-only to the guests.
 
-The matrix reconciles all 733 test names. It fails if any test lacks a passing
+The matrix reconciles all 761 test names. It fails if any test lacks a passing
 record unless that test is one of the six documented Bun runtime or ABI
 boundaries. It also reports a boundary that unexpectedly starts passing so the
 allowlist can be updated.

@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH CKSUM "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH CKSUM "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 cksum \- compute and verify file checksums
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ cksum \- compute and verify file checksums
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Print or verify checksums.
 By default use the 32 bit CRC algorithm.
@@ -69,36 +69,39 @@ display this help and exit
 \X'tty: link https://www.gnu.org/software/coreutils/cksum#cksum--version'\fB\-\-version\fP\X'tty: link'
 output version information and exit
 .SS "DIGEST determines the digest algorithm and default output format:"
-.TP
+.PP
+.PD 0
+.TP 10
 sysv
 (equivalent to sum \fB\-s\fR)
-.TP
+.TP 10
 bsd
 (equivalent to sum \fB\-r\fR)
-.TP
+.TP 10
 crc
 (equivalent to cksum)
-.TP
+.TP 10
 crc32b
 (only available through cksum)
-.TP
+.TP 10
 md5
 (equivalent to md5sum)
-.TP
+.TP 10
 sha1
 (equivalent to sha1sum)
-.TP
+.TP 10
 sha2
 (equivalent to sha{224,256,384,512}sum)
-.TP
+.TP 10
 sha3
 (only available through cksum)
-.TP
+.TP 10
 blake2b
 (equivalent to b2sum)
-.TP
+.TP 10
 sm3
 (only available through cksum)
+.PD
 .PP
 When checking, the input should be a former output of this program,
 or equivalent standalone program.

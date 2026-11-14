@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH EXPR "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH EXPR "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 expr \- evaluate expressions
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ expr \- evaluate expressions
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/expr#expr--help'\fB\-\-help\fP\X'tty: link'
 display this help and exit
@@ -27,58 +27,72 @@ ARG1 if it is neither null nor 0, otherwise ARG2
 .TP
 ARG1 & ARG2
 ARG1 if neither argument is null or 0, otherwise 0
-.TP
+.PP
+.PD 0
+.TP 18
 ARG1 < ARG2
 ARG1 is less than ARG2
-.TP
+.TP 18
 ARG1 <= ARG2
 ARG1 is less than or equal to ARG2
-.TP
+.TP 18
 ARG1 = ARG2
 ARG1 is equal to ARG2
-.TP
+.TP 18
 ARG1 != ARG2
 ARG1 is unequal to ARG2
-.TP
+.TP 18
 ARG1 >= ARG2
 ARG1 is greater than or equal to ARG2
-.TP
+.TP 18
 ARG1 > ARG2
 ARG1 is greater than ARG2
-.TP
+.PD
+.PP
+.PD 0
+.TP 18
 ARG1 + ARG2
 arithmetic sum of ARG1 and ARG2
-.TP
+.TP 18
 ARG1 \- ARG2
 arithmetic difference of ARG1 and ARG2
-.TP
+.PD
+.PP
+.PD 0
+.TP 18
 ARG1 * ARG2
 arithmetic product of ARG1 and ARG2
-.TP
+.TP 18
 ARG1 / ARG2
 arithmetic quotient of ARG1 divided by ARG2
-.TP
+.TP 18
 ARG1 % ARG2
 arithmetic remainder of ARG1 divided by ARG2
+.PD
+.PP
 .TP
 STRING : REGEXP
 anchored pattern match of REGEXP in STRING
-.TP
+.PP
+.PD 0
+.TP 27
 match STRING REGEXP
 same as STRING : REGEXP
-.TP
+.TP 27
 substr STRING POS LENGTH
 substring of STRING, POS counted from 1
-.TP
+.TP 27
 index STRING CHARS
 index in STRING where any CHARS is found, or 0
-.TP
+.TP 27
 length STRING
 length of STRING
-.TP
+.TP 27
 + TOKEN
 interpret TOKEN as a string, even if it is a
 keyword like 'match' or an operator like '/'
+.PD
+.PP
 .TP
 ( EXPRESSION )
 value of EXPRESSION

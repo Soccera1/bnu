@@ -3,6 +3,7 @@
 import { isBytePath } from "../shared/common.js";
 import { UsageError, stdout } from "../shared/diagnostics.js";
 import { rawOperandPlan } from "../shared/filesystem.js";
+import { quoteOutputName, terminalQuotingStyle } from "../shared/quoting.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
 export const DIRNAME_LONG_OPTIONS = ["zero", "help", "version"];
@@ -33,7 +34,11 @@ export async function dirname(args) {
   if (!operands.length) throw new UsageError("missing operand", true);
   const sep = opts.z || opts.zero ? "\0" : "\n";
   const rawOperands = rawOperandPlan("dirname", args, operands);
-  const output = (rawOperands ?? operands).map((name) => isBytePath(name) ? gnuDirnameBytes(name) : gnuDirname(name));
+  const quotingStyle = terminalQuotingStyle("dirname", sep === "\0");
+  const output = (rawOperands ?? operands).map((name) => {
+    const value = isBytePath(name) ? gnuDirnameBytes(name) : gnuDirname(name);
+    return quotingStyle === "literal" ? value : quoteOutputName(value, quotingStyle);
+  });
   stdout(output.some(isBytePath)
     ? Buffer.concat(output.flatMap((value) => [isBytePath(value) ? Buffer.from(value) : Buffer.from(value), Buffer.from(sep)]))
     : `${output.join(sep)}${sep}`);

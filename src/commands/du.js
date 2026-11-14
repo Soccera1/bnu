@@ -7,6 +7,7 @@ import { bufferPathBasename, bufferPathJoin, createFdRecordReader, decodeSurroga
 import { UsageError, stderr, stdout } from "../shared/diagnostics.js";
 import { applyBlockSizeSpecialMode, blocksFor, defaultGNUBlockSize, gnuBlockSizeErrorMessage, humanSizeWithUnits, openDirectoryPathEntries, parseGNUBlockSize, validateBlockSizeMetaOption } from "../shared/filesystem.js";
 import { lsTimeText, parseGNUBlockSizeEnv, strftime } from "../shared/time.js";
+import { quoteOutputName, terminalQuotingStyle } from "../shared/quoting.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
 export const DU_LONG_OPTIONS = ["null", "all", "apparent-size", "block-size", "bytes", "total", "dereference-args", "max-depth", "files0-from", "human-readable", "inodes", "dereference", "count-links", "no-dereference", "separate-dirs", "si", "summarize", "threshold", "time", "time-style", "exclude-from", "exclude", "one-file-system", "help", "version"];
@@ -148,6 +149,7 @@ export async function duCmd(args) {
   const human = opts.h || opts["human-readable"] || opts.si;
   const unit = inodeMode || opts.b || opts.bytes ? 1 : duBlockSize(opts);
   const separator = opts[0] || opts.null ? "\0" : "\n";
+  const quotingStyle = terminalQuotingStyle("du", separator === "\0");
   const thresholdText = opts.t ?? opts.threshold;
   let threshold = null;
   if (thresholdText != null) {
@@ -217,7 +219,7 @@ export async function duCmd(args) {
     totalBytes += bytes;
     for (const entry of entries) {
       if (threshold != null && !duPassesThreshold(entry.bytes, threshold)) continue;
-      const value = human ? duHumanSize(entry.bytes, opts.si ? 1000 : 1024) : String(Math.ceil(entry.bytes / unit));
+      const value = human ? duHumanSize(entry.bytes, opts.si ? 1000 : 1024) : duBlockValue(entry.bytes, unit, opts);
       let time = "";
       if (timeField) {
         const syntheticTime = process.env.BNU_DU_TEST_TIME_SECONDS;
@@ -231,11 +233,11 @@ export async function duCmd(args) {
           time = `\t${duTimeText(entry.stat[timeField], opts)}`;
         }
       }
-      stdout(`${value}${time}\t${pathDisplayName(entry.path)}${separator}`);
+      stdout(`${value}${time}\t${quoteOutputName(entry.path, quotingStyle)}${separator}`);
     }
   }
   if (opts.c || opts.total) {
-    const value = human ? duHumanSize(totalBytes, opts.si ? 1000 : 1024) : String(Math.ceil(totalBytes / unit));
+    const value = human ? duHumanSize(totalBytes, opts.si ? 1000 : 1024) : duBlockValue(totalBytes, unit, opts);
     stdout(`${value}\ttotal${separator}`);
   }
   if (closeFiles0Fd) closeSync(files0Fd);
@@ -269,13 +271,13 @@ export function parseDuMaxDepth(value, summarize) {
   const text = String(value);
   if (!/^[+-]?\d+$/.test(text)) throw new UsageError(`invalid maximum depth ${localeQuotedEscapedDiagnostic(text)}`, true);
   const parsed = BigInt(text.replace(/^\+/, ""));
+  if (parsed < 0n) throw new UsageError(`invalid maximum depth ${localeQuotedEscapedDiagnostic(text)}`, true);
   if (summarize) {
     const display = text.replace(/^\+/, "");
     if (parsed !== 0n) throw new UsageError(`warning: summarizing conflicts with --max-depth=${display}`, true);
     if (parsed === 0n) stderr("du: warning: summarizing is the same as using --max-depth=0\n");
     return 0;
   }
-  if (parsed < 0n) return 0;
   return parsed > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(parsed);
 }
 
@@ -312,9 +314,9 @@ export function duParseThreshold(value, inodeMode = false, option = "--threshold
   const text = String(value);
   const sign = text.startsWith("-") ? -1 : 1;
   const unsigned = text.replace(/^[+-]/, "");
-  if (!/^\d/.test(unsigned)) throw new UsageError(`invalid ${option} argument '${value}'`);
+  if (!/^\d/.test(unsigned)) throw new UsageError(`invalid ${option} argument ${localeQuotedEscapedDiagnostic(value)}`);
   const match = unsigned.match(/^(\d+)([A-Za-z]*)$/);
-  if (!match) throw new UsageError(`invalid suffix in ${option} argument '${value}'`);
+  if (!match) throw new UsageError(`invalid suffix in ${option} argument ${localeQuotedEscapedDiagnostic(value)}`);
   const suffixScales = {
     "": 1n,
     K: 1024n, k: 1024n, KiB: 1024n, kiB: 1024n,
@@ -334,12 +336,12 @@ export function duParseThreshold(value, inodeMode = false, option = "--threshold
   };
   const scale = suffixScales[match[2]];
   if (!scale) {
-    throw new UsageError(`invalid suffix in ${option} argument '${value}'`);
+    throw new UsageError(`invalid suffix in ${option} argument ${localeQuotedEscapedDiagnostic(value)}`);
   }
   const amount = BigInt(match[1]) * scale;
-  if (sign < 0 && amount === 0n) throw new UsageError(`invalid --threshold argument '${value}'`);
+  if (sign < 0 && amount === 0n) throw new UsageError(`invalid --threshold argument ${localeQuotedEscapedDiagnostic(value)}`);
   const max = sign < 0 ? 9223372036854775808n : 9223372036854775807n;
-  if (amount > max) throw new UsageError(`${option} argument '${value}' too large`);
+  if (amount > max) throw new UsageError(`${option} argument ${localeQuotedEscapedDiagnostic(value)} too large`);
   const clamped = amount > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(amount);
   return sign * clamped;
 }
@@ -564,6 +566,23 @@ export function duBlockSize(opts) {
 export function duHumanSize(value, base = 1024) {
   const units = base === 1000 ? ["B", "k", "M", "G", "T"] : ["B", "K", "M", "G", "T"];
   return humanSizeWithUnits(value, base, units);
+}
+
+export function duBlockValue(bytes, unit, opts) {
+  const spec = opts.k || opts.m || opts.b || opts.bytes || opts.inodes ? "" : String(duBlockSizeValue(opts) ?? "");
+  let value = String(Math.ceil(bytes / unit));
+  if (spec.startsWith("'")) {
+    const locale = process.env.LC_ALL || process.env.LC_NUMERIC || process.env.LANG || "C";
+    if (!/^C(?:\.|$)|^POSIX$/.test(locale)) {
+      try {
+        value = new Intl.NumberFormat(locale.split(".")[0].replaceAll("_", "-")).format(Number(value));
+        if (/8859-?1|88591/i.test(locale)) value = value.replace(/[\u00a0\u202f]/g, "\udca0");
+      } catch {}
+    }
+  }
+  const suffix = spec.replace(/^'/, "");
+  if (/^[kKmMgGtTpPeEzZyYrRqQ](?:iB|B)?$/.test(suffix)) value += suffix.replace(/^[kKmMgGtTpPeEzZyYrRqQ]/, (letter) => /[kK]B$/.test(suffix) ? "k" : letter.toUpperCase());
+  return value;
 }
 
 export function duBlockSizeValue(opts) {

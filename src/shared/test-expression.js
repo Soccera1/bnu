@@ -57,6 +57,9 @@ export async function testByArity(args) {
   }
   if (args.length === 3) {
     if (isTestBinaryOperator(args[1])) return testBinaryExpression(args[0], args[1], args[2]);
+    if (args[1] === "-a" || args[1] === "-o") {
+      return args[1] === "-a" ? !!args[0] && !!args[2] : !!args[0] || !!args[2];
+    }
     if (args[0] === "!") {
       const value = await testByArity(args.slice(1));
       if (value != null) return !value;

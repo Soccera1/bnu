@@ -22,14 +22,14 @@ done
 
 for command in bun mkfs.ext4 truncate; do require_command "$command"; done
 ensure_state_dir
-[[ -r $BNU_REPO_ROOT/coreutils-9.11.tar.xz ]] || die "missing coreutils-9.11.tar.xz"
+[[ -r $BNU_REPO_ROOT/coreutils-9.12.tar.xz ]] || die "missing coreutils-9.12.tar.xz"
 bun_path=$(command -v bun)
 staging=$(mktemp -d "${TMPDIR:-/tmp}/bnu-payload.XXXXXX")
 cleanup() { rm -rf -- "$staging"; }
 trap cleanup EXIT HUP INT TERM
 
 run mkdir -p -- "$staging/bnu/repo" "$staging/bnu/bin" "$staging/bnu/artifacts"
-for entry in bin src scripts tests docs package.json README.md coreutils-9.11.tar.xz; do
+for entry in bin src scripts tests docs package.json README.md coreutils-9.12.tar.xz; do
   [[ -e $BNU_REPO_ROOT/$entry ]] || continue
   run cp -a -- "$BNU_REPO_ROOT/$entry" "$staging/bnu/repo/"
 done

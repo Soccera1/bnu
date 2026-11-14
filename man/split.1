@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH SPLIT "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH SPLIT "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 split \- split a file into pieces
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ split \- split a file into pieces
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Output pieces of FILE to PREFIXaa, PREFIXab, ...;
 default size is 1000 lines, and default PREFIX is 'x'.
@@ -73,24 +73,27 @@ The SIZE argument is an integer and optional unit (example: 10K is 10*1024).
 Units are K,M,G,T,P,E,Z,Y,R,Q (powers of 1024) or KB,MB,... (powers of 1000).
 Binary prefixes can be used, too: KiB=K, MiB=M, and so on.
 .SS "CHUNKS may be:"
-.TP
+.PP
+.PD 0
+.TP 8
 N
 split into N files based on size of input
-.TP
+.TP 8
 K/N
 output Kth of N to standard output
-.TP
+.TP 8
 l/N
 split into N files without splitting lines/records
-.TP
+.TP 8
 l/K/N
 output Kth of N to standard output without splitting lines/records
-.TP
+.TP 8
 r/N
 like 'l' but use round robin distribution
-.TP
+.TP 8
 r/K/N
 likewise but only output Kth of N to standard output
+.PD
 .PP
 \fB\-n\fR (except \fB\-nr\fR) will buffer to $TMPDIR, defaulting to \fI\,/tmp\/\fP,
 if the input size cannot easily be determined.

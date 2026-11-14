@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH STDBUF "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH STDBUF "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 stdbuf \-
 Run COMMAND, with modified buffering operations for its standard streams.
@@ -9,7 +9,7 @@ Run COMMAND, with modified buffering operations for its standard streams.
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Run COMMAND, with modified buffering operations for its standard streams.
 .PP
@@ -46,18 +46,21 @@ for example) then that will override corresponding changes by 'stdbuf'.
 Also some filters (like 'dd' and 'cat' etc.) don't use streams for I/O,
 and are thus unaffected by 'stdbuf' settings.
 .SS "Exit status:"
-.TP
+.PP
+.PD 0
+.TP 5
 125
 if the stdbuf command itself fails
-.TP
+.TP 5
 126
 if COMMAND is found but cannot be invoked
-.TP
+.TP 5
 127
 if COMMAND cannot be found
-.TP
+.TP 5
 \-
 the exit status of COMMAND otherwise
+.PD
 .SH EXAMPLES
 .B tail -f access.log | stdbuf -oL cut -d \(aq \(aq -f1 | uniq
 .br

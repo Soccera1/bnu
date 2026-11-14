@@ -6,6 +6,7 @@ import { cstrPath, floorDivBigInt, groupName, invalidOptionMessage, libc, locale
 import { UsageError, stderr, stdout } from "../shared/diagnostics.js";
 import { blocksFor, modeString, selinuxSecurityContext } from "../shared/filesystem.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
+import { outputQuotingStyle, quoteOutputName } from "../shared/quoting.js";
 
 export const STAT_LONG_OPTIONS = ["cached", "format", "printf", "file-system", "dereference", "terse", "help", "version"];
 
@@ -63,7 +64,7 @@ export async function statCmd(args) {
   if (!operands.length) throw new UsageError("missing operand", true);
   const fileSystem = opts.f || opts["file-system"];
   const printfMode = Object.hasOwn(opts, "printf");
-  const format = opts.c ?? opts.format ?? opts.printf ?? (opts.t || opts.terse ? (fileSystem ? "%n %i %l %t %s %S %b %f %a %c %d" : "%n %s %b %f %u %g %D %i %h %t %T %X %Y %Z %W %o") : null);
+  const format = opts.c ?? opts.format ?? opts.printf ?? (opts.t || opts.terse ? (fileSystem ? "%Qn %i %l %t %s %S %b %f %a %c %d" : "%Qn %s %b %f %u %g %D %i %h %t %T %X %Y %Z %W %o") : null);
   let status = 0;
   for (const file of operands) {
     if (fileSystem && file === "-") {
@@ -85,7 +86,7 @@ export async function statCmd(args) {
       const rendered = fileSystem ? await renderStatFsFormat(format, file, printfMode) : renderStatFormat(format, file, s, printfMode);
       if (rendered.stderr) stderr(rendered.stderr);
       status = Math.max(status, rendered.status);
-      const text = rendered.text + (printfMode ? "" : "\n");
+      const text = rendered.text + (printfMode || rendered.stop ? "" : "\n");
       if (printfMode) stdout(Buffer.from(text, "latin1"));
       else stdout(text);
     } else {
@@ -134,12 +135,7 @@ export async function renderStatDefault(file, s) {
 }
 
 export function statDefaultName(file, s) {
-  if (s?.isSymbolicLink?.()) {
-    try {
-      return `${file} -> ${readlinkSync(file)}`;
-    } catch {}
-  }
-  return String(file);
+  return statQuotedName(file, outputQuotingStyle("stat"), s);
 }
 
 export function statDeviceNumberText(dev) {
@@ -168,7 +164,7 @@ export async function renderStatFsDefault(file) {
 }
 
 export function statFsDefaultName(file) {
-  return JSON.stringify(String(file));
+  return quoteOutputName(file, outputQuotingStyle("stat"));
 }
 
 export function validateStatCached(value) {
@@ -187,7 +183,10 @@ export async function renderStatFsFormat(format, file, interpretEscapes = false)
     stderrText += decoded.stderr;
   }
   const invalid = invalidStatDirective(format);
-  if (invalid) return { text: "", status: 1, stderr: `stat: '${invalid}': invalid directive\n` };
+  if (invalid) {
+    const prefix = await renderStatFsFormat(format.slice(0, format.indexOf(invalid)), file);
+    return { text: prefix.text, status: 1, stderr: `${stderrText}${prefix.stderr}stat: '${invalid}': invalid directive\n`, stop: true };
+  }
   const fs = await statfs(file);
   const blockSize = fs.bsize ?? 0;
   const values = {
@@ -205,8 +204,10 @@ export async function renderStatFsFormat(format, file, interpretEscapes = false)
     t: Number(fs.type ?? 0).toString(16),
     T: fsTypeName(fs.type),
   };
-  const out = format.replace(/%(%|([0 +#I-]*)(\d+)?([HL])?([aAbBcCdDfFgGhHiImNnoOqQRrSsTtUuWwXxYyZzl]))/g, (match, spec, flags = "", width, _modifier = "", directive) => {
+  const quotingStyle = /%[0 +#I-]*\d*Qn/.test(format) ? outputQuotingStyle("stat") : "literal";
+  const out = format.replace(/%(%|([0 +#I-]*)(\d+)?([HLQ])?([aAbBcCdDfFgGhHiImNnoOqQRrSsTtUuWwXxYyZzl]))/g, (match, spec, flags = "", width, modifier = "", directive) => {
     if (spec === "%") return "%";
+    if (modifier === "Q" && directive === "n") return pad(quoteOutputName(file, quotingStyle), width, flags);
     return pad(values[directive] ?? "?", width, flags);
   });
   return { text: out, status, stderr: stderrText };
@@ -241,10 +242,11 @@ export function renderStatFormat(format, file, s, interpretEscapes = false) {
   }
   const invalid = invalidStatDirective(format);
   if (invalid) {
-    return { text: "", status: 1, stderr: `stat: '${invalid}': invalid directive\n` };
+    const prefix = renderStatFormat(format.slice(0, format.indexOf(invalid)), file, s);
+    return { text: prefix.text, status: 1, stderr: `${stderrText}${prefix.stderr}stat: '${invalid}': invalid directive\n`, stop: true };
   }
   const type = fileTypeName(s);
-  const quote = formatUsesStatDirective(format, "N") ? statQuotingStyle() : { style: "shell", stderr: "" };
+  const quote = formatUsesStatDirective(format, "N") || /%[0 +#I-]*\d*Qn/.test(format) ? statQuotingStyle() : { style: "literal", stderr: "" };
   stderrText += quote.stderr;
   const securityContext = formatUsesStatDirective(format, "C") ? selinuxSecurityContext(file) : null;
   if (formatUsesStatDirective(format, "C")) {
@@ -253,11 +255,12 @@ export function renderStatFormat(format, file, s, interpretEscapes = false) {
       stderrText += `stat: failed to get security context of ${statDiagnosticName(file)}: Operation not supported\n`;
     }
   }
-  let out = format.replace(/%(%|([0 +#I-]*)(\d+)?(?:\.(\d*))?([HL])?([aAbBcCdDfFgGhHiImNnoOqQRrSsTtUuWwXxYyZz])|([HL]))/g, (match, spec, flags = "", width, precision, modifier = "", directive, bareModifier) => {
+  let out = format.replace(/%(%|([0 +#I-]*)(\d+)?(?:\.(\d*))?([HLQ])?([aAbBcCdDfFgGhHiImNnoOqQRrSsTtUuWwXxYyZz])|([HLQ]))/g, (match, spec, flags = "", width, precision, modifier = "", directive, bareModifier) => {
     if (spec === "%") return "%";
     if (bareModifier) return "?";
     if (directive === "H") return statPad("?", width, flags);
     if ((modifier === "H" || modifier === "L") && directive !== "d" && directive !== "r") return `?${directive}`;
+    if (modifier === "Q") return directive === "n" ? statPad(quoteOutputName(file, quote.style), width, flags) : `?${directive}`;
     if (["X", "Y", "Z", "W"].includes(directive) && precision !== undefined) {
       return pad(statSecondsWithPrecision(s, statTimeFieldForDirective(directive), precision), width, flags);
     }
@@ -406,22 +409,21 @@ export function fsTypeName(type) {
     [0x794c7630, "overlayfs"],
     [0x9fa0, "proc"],
     [0x62656572, "sysfs"],
+    [0x4641494c, "failfs"],
+    [0x4e554c4c, "nullfs"],
   ]);
   return names.get(Number(type)) ?? "unknown";
 }
 
 export function statQuotingStyle() {
-  const value = process.env.QUOTING_STYLE;
-  if (value == null || value === "shell-escape") return { style: "shell", stderr: "" };
-  if (value === "locale") return { style: "locale", stderr: "" };
-  return { style: "shell", stderr: `stat: ignoring invalid value of environment variable QUOTING_STYLE: '${value}'\n` };
+  return { style: outputQuotingStyle("stat"), stderr: "" };
 }
 
 export function statQuotedName(file, style, s = null) {
-  const name = statQuoteSingleName(file, style);
+  const name = quoteOutputName(file, style);
   if (s?.isSymbolicLink?.()) {
     try {
-      return `${name} -> ${statQuoteSingleName(readlinkSync(file), style)}`;
+      return `${name} -> ${quoteOutputName(readlinkSync(file), style)}`;
     } catch {}
   }
   return name;
@@ -445,7 +447,7 @@ export function formatUsesStatDirective(format, directive) {
       i++;
       continue;
     }
-    const match = format.slice(i).match(/^%([0 +#I-]*)(\d+)?([HL])?([aAbBcCdDfFgGhHiImNnoOqRrSsTtUuWwXxYyZz])/);
+    const match = format.slice(i).match(/^%([0 +#I-]*)(\d+)?(?:\.\d*)?([HLQ])?([aAbBcCdDfFgGhHiImNnoOqRrSsTtUuWwXxYyZz])/);
     if (match) {
       if (match[4] === directive) return true;
       i += match[0].length - 1;
@@ -502,7 +504,7 @@ export function invalidStatDirective(format) {
     }
     const rest = format.slice(i);
     if (rest === "%") return null;
-    const match = rest.match(/^%([0 +#I-]*)(\d+)?(?:\.(\d*))?(([HL])?([aAbBcCdDfFgGhHiImNnoOqQRrSsTtUuWwXxYyZzl])|[HL])/);
+    const match = rest.match(/^%([0 +#I-]*)(\d+)?(?:\.(\d*))?(([HLQ])?([aAbBcCdDfFgGhHiImNnoOqQRrSsTtUuWwXxYyZzl])|[HLQ])/);
     if (match) {
       i += match[0].length - 1;
       continue;

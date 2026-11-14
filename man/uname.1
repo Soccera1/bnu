@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH UNAME "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH UNAME "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 uname \- print system information
 .SH SYNOPSIS
@@ -8,12 +8,16 @@ uname \- print system information
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Print certain system information.  With no OPTION, same as \fB\-s\fR.
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#uname-a'\fB\-a, \-\-all\fP\X'tty: link'
 print all information, in the following order,
+except omit \fB\-p\fR and \fB\-i\fR if unknown
+.TP
+\X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#uname-A'\fB\-A, \-\-all\-labeled\fP\X'tty: link'
+print all information, one labeled field per line,
 except omit \fB\-p\fR and \fB\-i\fR if unknown
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#uname-s'\fB\-s, \-\-kernel\-name\fP\X'tty: link'

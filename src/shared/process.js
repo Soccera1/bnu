@@ -97,8 +97,10 @@ export function execCommand(command, options = {}) {
   const file = cstr(options.executable ?? command[0]);
   const strings = [options.argv0 ?? command[0], ...command.slice(1)].map(cstr);
   const argv = cStringVector(strings);
-  if (options.env) {
-    const environmentStrings = Object.entries(options.env).map(([name, value]) => cstr(`${name}=${value}`));
+  if (options.envEntries || options.env) {
+    const environmentStrings = options.envEntries
+      ? options.envEntries.map((entry) => Buffer.concat([entry, Buffer.from([0])]))
+      : Object.entries(options.env).map(([name, value]) => cstr(`${name}=${value}`));
     const envp = cStringVector(environmentStrings);
     libc.symbols.execve(file, ptr(argv), ptr(envp));
   } else {

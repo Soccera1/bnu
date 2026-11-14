@@ -1,15 +1,16 @@
 #!/usr/bin/env bun
 
-import { stat } from "node:fs/promises";
-import { basename as pathBasename } from "node:path";
-import { BNU_SIGPIPE_DEFAULT_ENV, changeDirectory, invalidOptionMessage, libc, localeQuotedEscapedDiagnostic, pathDisplayName, resolveEnvCommand, shellEscapeLsName, writeEnvironment } from "../shared/common.js";
+import { readFile, stat } from "node:fs/promises";
+import { BNU_SIGPIPE_DEFAULT_ENV, changeDirectory, encodeEnvironmentEntry, invalidOptionMessage, libc, localeQuotedEscapedDiagnostic, pathDisplayName, resolveEnvCommand, shellEscapeLsName, systemErrorMessage } from "../shared/common.js";
+import { environmentObject, initialEnvironmentEntries, setEnvironmentEntry, splitEnvironmentEntries, unsetEnvironmentEntry, writeEnvironmentEntries } from "../shared/environment.js";
+import { outputQuotingStyle } from "../shared/quoting.js";
 import { InvocationError, stderr } from "../shared/diagnostics.js";
 import { SIGNAL_NAMES, SIG_IGN, execCommand, isDirectCommandInvocation, normalizeInvocationLongOptionByPrefix, signalDisplayName, signalNumberFromOperand } from "../shared/process.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
 export const SIG_DFL = 0;
 
-export const ENV_LONG_OPTIONS = ["argv0", "block-signal", "chdir", "debug", "default-signal", "help", "ignore-environment", "ignore-signal", "list-signal-handling", "null", "split-string", "unset", "version"];
+export const ENV_LONG_OPTIONS = ["argv0", "block-signal", "chdir", "debug", "default-signal", "env0-from", "help", "ignore-environment", "ignore-signal", "list-signal-handling", "null", "split-string", "unset", "version"];
 
 export function envMetaOption(args) {
   let sawAssignment = false;
@@ -37,11 +38,11 @@ export function envMetaOption(args) {
     }
     if (["-i", "-0", "-v"].includes(normalized)) continue;
     if (["--default-signal", "--ignore-signal", "--block-signal"].includes(normalized)) continue;
-    if (["-a", "--argv0", "-u", "--unset", "-C", "--chdir", "-S", "--split-string"].includes(normalized)) {
+    if (["-a", "--argv0", "-u", "--unset", "-C", "--chdir", "-S", "--split-string", "--env0-from"].includes(normalized)) {
       i++;
       continue;
     }
-    if (/^-(a|u|C|S).+/.test(arg) || /^--(argv0|unset|chdir|split-string|default-signal|ignore-signal|block-signal)=/.test(normalized)) continue;
+    if (/^-(a|u|C|S).+/.test(arg) || /^--(argv0|unset|chdir|split-string|default-signal|ignore-signal|block-signal|env0-from)=/.test(normalized)) continue;
     if (arg.startsWith("-v") && /\s/.test(arg[2] ?? "")) throw new InvocationError(`invalid option -- '${arg[2]}'\nenv: use -[v]S to pass options in shebang lines`);
     if (arg.startsWith("-")) throw new InvocationError(invalidOptionMessage(arg));
     return null;
@@ -51,7 +52,10 @@ export function envMetaOption(args) {
 
 export async function env(args) {
   const originalEnv = { ...process.env };
-  const childEnv = { ...process.env };
+  let ignoreEnvironment = false;
+  let env0File;
+  const unsetNames = [];
+  const assignments = [];
   const command = [];
   let cwd = process.cwd();
   let sep = "\n";
@@ -75,7 +79,9 @@ export async function env(args) {
       command.push(...args.slice(i));
       break;
     } else if (parseEnvOptions && (arg === "-" || arg === "-i" || arg === "--ignore-environment")) {
-      for (const key of Object.keys(childEnv)) delete childEnv[key];
+      ignoreEnvironment = true;
+    } else if (parseEnvOptions && (arg === "--env0-from" || arg.startsWith("--env0-from="))) {
+      env0File = arg === "--env0-from" ? requireValue(i++, arg) : arg.slice("--env0-from=".length);
     } else if (parseEnvOptions && arg === "--") {
       if (sawAssignment) {
         command.push(...args.slice(i));
@@ -98,15 +104,15 @@ export async function env(args) {
       const name = requireValue(i, arg);
       i++;
       validateEnvUnsetName(name);
-      delete childEnv[name];
+      unsetNames.push(name);
     } else if (parseEnvOptions && arg.startsWith("-u") && arg !== "-u") {
       const name = arg.slice(2);
       validateEnvUnsetName(name);
-      delete childEnv[name];
+      unsetNames.push(name);
     } else if (parseEnvOptions && arg.startsWith("--unset=")) {
       const name = arg.slice("--unset=".length);
       validateEnvUnsetName(name);
-      delete childEnv[name];
+      unsetNames.push(name);
     } else if (parseEnvOptions && (arg === "-C" || arg === "--chdir")) {
       cwd = requireValue(i, arg);
       i++;
@@ -144,40 +150,55 @@ export async function env(args) {
     } else if (parseEnvOptions && arg.startsWith("-")) {
       throw new InvocationError(invalidOptionMessage(arg));
     } else if (arg.includes("=") && command.length === 0) {
-      const idx = arg.indexOf("=");
-      childEnv[arg.slice(0, idx)] = arg.slice(idx + 1);
+      assignments.push(Buffer.from(encodeEnvironmentEntry(arg)));
       sawAssignment = true;
     } else {
       command.push(...args.slice(i));
       break;
     }
   }
+  const quotingStyle = outputQuotingStyle("env", sep !== "\0");
+  let envEntries = ignoreEnvironment ? [] : initialEnvironmentEntries();
+  if (env0File !== undefined) {
+    let data;
+    try {
+      data = await readFile(env0File === "-" ? "/dev/stdin" : env0File);
+    } catch (error) {
+      throw new InvocationError(`cannot read ${shellEscapeLsName(env0File, true)}: ${systemErrorMessage(error)}`, 125, false);
+    }
+    if (data.length && data.at(-1) !== 0) throw new InvocationError(`${shellEscapeLsName(env0File, true)}: file must end with a NUL byte`, 125, false);
+    const loaded = splitEnvironmentEntries(data);
+    if (ignoreEnvironment) envEntries = loaded;
+    else for (const entry of loaded) envEntries = setEnvironmentEntry(envEntries, entry);
+  }
+  for (const name of unsetNames) envEntries = unsetEnvironmentEntry(envEntries, name);
+  for (const entry of assignments) envEntries = setEnvironmentEntry(envEntries, entry);
+  const childEnv = environmentObject(envEntries);
   if (!command.length) {
     if (sawChdir) throw new InvocationError("must specify command with --chdir (-C)");
-    writeEnvironment(childEnv, sep);
+    writeEnvironmentEntries(envEntries, sep, quotingStyle);
     return 0;
   }
   if (nullOutput) throw new InvocationError("cannot specify --null (-0) with command");
   if (sawChdir && !(await stat(cwd).catch(() => null))?.isDirectory()) throw new InvocationError(`cannot change directory to ${shellEscapeLsName(pathDisplayName(cwd), true)}: No such file or directory`, 125, false);
-  if (command.length === 1 && pathBasename(command[0]) === "env") {
-    writeEnvironment(childEnv, "\n");
-    return 0;
-  }
   if (verbose) {
     try {
       if (argv0 != null) stderr(`argv0:     '${argv0}'\n`);
-      stderr(`executing: ${command[0]}\n`);
+      stderr(`executing: ${shellEscapeLsName(command[0], true)}\n`);
       if (argv0 != null) stderr(`   arg[0]= '${argv0}'\n`);
     } catch {}
   }
   if (listSignalHandling) writeEnvSignalHandling(signalActions);
   applyEnvSignalEnvironment(childEnv, signalActions);
+  if (Object.hasOwn(childEnv, BNU_SIGPIPE_DEFAULT_ENV)) {
+    envEntries = setEnvironmentEntry(envEntries, Buffer.from(`${BNU_SIGPIPE_DEFAULT_ENV}=${childEnv[BNU_SIGPIPE_DEFAULT_ENV]}`));
+  }
   const signalRestorers = applyEnvSignalActions(signalActions);
   try {
     const executable = await resolveEnvCommand(command[0], childEnv, cwd);
     if (isDirectCommandInvocation()) {
       if (sawChdir) changeDirectory(cwd);
-      const execError = execCommand(command, { executable, env: childEnv, argv0 });
+      const execError = execCommand(command, { executable, env: childEnv, envEntries, argv0 });
       const error = new Error(execError.message);
       error.code = execError.errno === 2 ? "ENOENT" : execError.errno === 13 ? "EACCES" : "EIO";
       throw error;

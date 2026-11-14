@@ -12,10 +12,10 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { commandNames } from "../src/shared/catalog.js";
+import { coreutilsCommandNames as commandNames } from "../src/shared/catalog.js";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const archive = resolve(process.argv[2] ?? join(projectRoot, "coreutils-9.11.tar.xz"));
+const archive = resolve(process.argv[2] ?? join(projectRoot, "coreutils-9.12.tar.xz"));
 const manDir = join(projectRoot, "man");
 const docDir = join(projectRoot, "doc");
 const temporaryDir = await mkdtemp(join(tmpdir(), "bnu-doc-import-"));
@@ -76,7 +76,7 @@ try {
   await writeFile(join(docDir, "bnu.texi"), adaptTexinfo(upstreamTexinfo));
   await writeFile(
     join(docDir, "version.texi"),
-    "@set UPDATED 28 July 2026\n@set UPDATED-MONTH July 2026\n@set EDITION 9.11\n@set VERSION 9.11\n",
+    "@set UPDATED 15 November 2026\n@set UPDATED-MONTH November 2026\n@set EDITION 9.12\n@set VERSION 9.12\n",
   );
 
   run("makeinfo", [
@@ -134,19 +134,19 @@ function adaptManPage(source, name) {
   let text = replaceRequired(
     source,
     /^\.\\" DO NOT MODIFY THIS FILE!.*$/m,
-    '.\\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.',
+    '.\\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.',
     `${name} generation notice`,
   );
   text = replaceRequired(
     text,
-    /^(\.TH [^\n]+ "1") "[^"]+" "GNU coreutils 9\.11" "User Commands"$/m,
-    '$1 "2026-07-28" "BNU 9.11" "BNU Commands"',
+    /^(\.TH [^\n]+ "1") "[^"]+" "GNU coreutils 9\.12" "User Commands"$/m,
+    '$1 "2026-11-15" "BNU 9.12" "BNU Commands"',
     `${name} title`,
   );
   text = replaceRequired(
     text,
     /\.SH DESCRIPTION\n(?:\.\\" Add any additional description here\n)?/,
-    '.SH DESCRIPTION\n.\\" This page is derived from GNU Coreutils documentation.\nThis page documents BNU, an independent Bun implementation compatible with\nGNU Coreutils 9.11.\n',
+    '.SH DESCRIPTION\n.\\" This page is derived from GNU Coreutils documentation.\nThis page documents BNU, an independent Bun implementation compatible with\nGNU Coreutils 9.12.\n',
     `${name} description`,
   );
   text = replaceRequired(
@@ -157,7 +157,7 @@ function adaptManPage(source, name) {
   );
   text = replaceRequired(
     text,
-    /Report bugs to: bug\\-coreutils@gnu\.org\n\.br\nGNU coreutils home page: <https:\/\/www\.gnu\.org\/software\/coreutils\/>\n\.br\nGeneral help using GNU software: <https:\/\/www\.gnu\.org\/gethelp\/>\n\.br\nReport any translation bugs to <https:\/\/translationproject\.org\/team\/>/,
+    /Report bugs to:[\s\S]*?(?=\n\.SH COPYRIGHT)/,
     'Report BNU bugs at <https://github.com/Soccera1/bnu/issues>.\n.br\nFor upstream GNU Coreutils, see <https://www.gnu.org/software/coreutils/>.',
     `${name} bug reporting`,
   );
@@ -192,7 +192,7 @@ function adaptSm3ManPage(source) {
 }
 
 function bracketAliasManPage() {
-  return String.raw`.TH "[" "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+  return String.raw`.TH "[" "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 [ \- evaluate a conditional expression
 .SH SYNOPSIS
@@ -222,7 +222,7 @@ BNU documentation is available locally via: info \(aq(bnu) test invocation\(aq
 }
 
 function ginstallAliasManPage() {
-  return String.raw`.TH GINSTALL "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+  return String.raw`.TH GINSTALL "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 ginstall \- copy files and set attributes
 .SH SYNOPSIS
@@ -274,7 +274,7 @@ function adaptTexinfo(source) {
   text = replaceRequired(
     text,
     "Copyright @copyright{} 1994--2026 Free Software Foundation, Inc.",
-    "Copyright @copyright{} 1994--2026 Free Software Foundation, Inc.\nCopyright @copyright{} 2026 BNU contributors (adaptations).\n\nThis modified version was adapted for BNU on 28 July 2026.  The original\nauthorship and copyright are retained below.",
+    "Copyright @copyright{} 1994--2026 Free Software Foundation, Inc.\nCopyright @copyright{} 2026 BNU contributors (adaptations).\n\nThis modified version was adapted for BNU on 15 November 2026.  The original\nauthorship and copyright are retained below.",
     "Texinfo modification notice",
   );
   text = replaceRequired(text, "@title GNU @code{Coreutils}", "@title BNU Core Utilities", "title page");
@@ -290,7 +290,7 @@ function adaptTexinfo(source) {
   const introductionStart = text.indexOf("This manual is a work in progress:");
   const introductionEnd = text.indexOf("@cindex Berry, K.", introductionStart);
   if (introductionStart < 0 || introductionEnd < 0) throw new Error("Could not adapt the Texinfo introduction");
-  text = `${text.slice(0, introductionStart)}This is the BNU edition of the GNU Coreutils manual.  BNU is an independent\nimplementation for the Bun runtime; it is not built from GNU Coreutils source\nand does not provide GNU Coreutils' internal C interfaces.  The command-line\nbehavior described here is BNU's compatibility target.  Platform-dependent\nbehavior can vary with the operating system, file system, locale, and available\nsecurity facilities.\n\nWhere this manual and BNU disagree, the installed BNU command's\n@option{--help} output and actual behavior take precedence.\n\n@cindex POSIX\nBNU's utilities aim to be compatible with GNU Coreutils 9.11 and the applicable\nPOSIX interfaces.\n@cindex bugs, reporting\n\nPlease report BNU bugs at\n@uref{https://github.com/Soccera1/bnu/issues}.  Include the version number,\nmachine architecture, input files, and the information needed to reproduce the\nproblem: your input, what you expected, what you got, and why it is wrong.\n\nIf you have a problem with @command{sort} or @command{date}, try using the\n@option{--debug} option when available, as its output can help diagnose the\nproblem.\n\nThis edition was adapted from the GNU Coreutils 9.11 manual.  The upstream\nmanual's authorship follows.\n\n${text.slice(introductionEnd)}`;
+  text = `${text.slice(0, introductionStart)}This is the BNU edition of the GNU Coreutils manual.  BNU is an independent\nimplementation for the Bun runtime; it is not built from GNU Coreutils source\nand does not provide GNU Coreutils' internal C interfaces.  The command-line\nbehavior described here is BNU's compatibility target.  Platform-dependent\nbehavior can vary with the operating system, file system, locale, and available\nsecurity facilities.\n\nWhere this manual and BNU disagree, the installed BNU command's\n@option{--help} output and actual behavior take precedence.\n\n@cindex POSIX\nBNU's utilities aim to be compatible with GNU Coreutils 9.12 and the applicable\nPOSIX interfaces.\n@cindex bugs, reporting\n\nPlease report BNU bugs at\n@uref{https://github.com/Soccera1/bnu/issues}.  Include the version number,\nmachine architecture, input files, and the information needed to reproduce the\nproblem: your input, what you expected, what you got, and why it is wrong.\n\nIf you have a problem with @command{sort} or @command{date}, try using the\n@option{--debug} option when available, as its output can help diagnose the\nproblem.\n\nThis edition was adapted from the GNU Coreutils 9.12 manual.  The upstream\nmanual's authorship follows.\n\n${text.slice(introductionEnd)}`;
   text = replaceRequired(
     text,
     "What you are reading now is the authoritative documentation\nfor these utilities; the man pages are no longer being maintained.",
@@ -359,7 +359,7 @@ function adaptTexinfo(source) {
   text = replaceRequired(
     text,
     "@node GNU Free Documentation License\n@appendix GNU Free Documentation License",
-    "@node History\n@appendix History\n\n@table @asis\n@item GNU @code{Coreutils} 9.11 (2026)\nThe original manual was authored by David MacKenzie et al. and published by\nthe Free Software Foundation.  Its transparent Texinfo source is distributed\nin the GNU Coreutils 9.11 source release at\n@uref{https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz}.\n\n@item BNU Core Utilities 9.11 (2026)\nThis modified edition was adapted by BNU contributors and published by the BNU\nproject.  It documents BNU's independent Bun implementation, adds BNU-specific\ninvocation and extension material, and identifies the original GNU material.\nIts transparent source is available at\n@uref{https://github.com/Soccera1/bnu}.\n@end table\n\n@node GNU Free Documentation License\n@appendix GNU Free Documentation License",
+    "@node History\n@appendix History\n\n@table @asis\n@item GNU @code{Coreutils} 9.12 (2026)\nThe original manual was authored by David MacKenzie et al. and published by\nthe Free Software Foundation.  Its transparent Texinfo source is distributed\nin the GNU Coreutils 9.12 source release at\n@uref{https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz}.\n\n@item BNU Core Utilities 9.12 (2026)\nThis modified edition was adapted by BNU contributors and published by the BNU\nproject.  It documents BNU's independent Bun implementation, adds BNU-specific\ninvocation and extension material, and identifies the original GNU material.\nIts transparent source is available at\n@uref{https://github.com/Soccera1/bnu}.\n@end table\n\n@node GNU Free Documentation License\n@appendix GNU Free Documentation License",
     "History appendix",
   );
   return text;

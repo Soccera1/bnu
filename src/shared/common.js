@@ -737,6 +737,7 @@ export function machineName() {
 
 export function systemErrorMessage(error) {
   if (error?.code === "ENOENT") return "No such file or directory";
+  if (error?.code === "ENXIO") return "No such device or address";
   if (error?.code === "EACCES") return "Permission denied";
   if (error?.code === "EISDIR") return "Is a directory";
   if (error?.code === "ELOOP") return "Too many levels of symbolic links";
@@ -866,14 +867,20 @@ export function lsEscapedName(name, { escapeDouble = true, escapeSpaces = false 
     if (ch === "\v") return "\\v";
     if (ch === "\x07") return "\\a";
     if (code < 32 || code === 127) return `\\${code.toString(8).padStart(3, "0")}`;
+    if (code >= 0xdc80 && code <= 0xdcff) return `\\${(code & 255).toString(8).padStart(3, "0")}`;
+    if (code >= 0x80 && code <= 0x9f || !lsUsesUtf8Locale() && code > 127) return [...Buffer.from(ch)].map((byte) => `\\${byte.toString(8).padStart(3, "0")}`).join("");
     return ch;
   }).join("");
 }
 
 export function shellEscapeLsName(name, always = false) {
   const text = String(name);
+  const needsEscape = (ch) => {
+    const code = ch.codePointAt(0);
+    return code < 32 || code >= 127 && code <= 0x9f || code >= 0xdc80 && code <= 0xdcff || !lsUsesUtf8Locale() && code > 127;
+  };
   if (!always && /^[A-Za-z0-9_.,@%+=/-]+$/.test(text)) return text;
-  if (!/[\x00-\x1f\x7f]/.test(text)) return shellQuoteLsName(text, always);
+  if (![...text].some(needsEscape)) return shellQuoteLsName(text, always);
   const parts = [];
   let plain = "";
   let escaped = "";
@@ -890,8 +897,7 @@ export function shellEscapeLsName(name, always = false) {
     }
   };
   for (const ch of text) {
-    const code = ch.codePointAt(0);
-    if (code < 32 || code === 127) {
+    if (needsEscape(ch)) {
       flushPlain();
       escaped += lsEscapedName(ch);
     } else {
@@ -1060,10 +1066,6 @@ export function nodeErrorMessage(error) {
   if (error?.code === "ENOENT") return "No such file or directory";
   if (error?.code === "ENOSPC") return "No space left on device";
   return error?.message || String(error);
-}
-
-export function writeEnvironment(env, sep) {
-  for (const [key, value] of Object.entries(env).filter(([key]) => key !== "_" && key !== "PWD").sort(([a], [b]) => a.localeCompare(b))) stdout(encodeEnvironmentEntry(`${key}=${value}${sep}`));
 }
 
 export function encodeEnvironmentEntry(entry) {

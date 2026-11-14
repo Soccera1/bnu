@@ -8,6 +8,7 @@ import { headTailHeaderMode, headTailShouldPrintHeader, isTailStreamingDevice, n
 import { outputWriteErrorMessage } from "../shared/runtime.js";
 import { fdIsSeekable } from "../shared/text.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
+import { quoteOutputName } from "../shared/quoting.js";
 
 export const HEAD_LONG_OPTIONS = ["bytes", "lines", "quiet", "silent", "verbose", "zero-terminated", "help", "version"];
 
@@ -78,7 +79,19 @@ export async function head(args) {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       const raw = String(bytesMode ?? opts.n ?? opts.lines ?? "");
-      const header = headTailShouldPrintHeader(headerMode, files.length) ? `${renderedAnyFile ? "\n" : ""}==> ${file} <==\n` : "";
+      const header = headTailShouldPrintHeader(headerMode, files.length) ? `${renderedAnyFile ? "\n" : ""}==> ${file === "-" ? "standard input" : quoteOutputName(file)} <==\n` : "";
+      if (count === 0 && !raw.startsWith("-")) {
+        try {
+          if (file !== "-") closeSync(openSync(file, "r"));
+          if (header) headWrite(header);
+          renderedAnyFile = true;
+        } catch (error) {
+          if (isWriteError(error)) throw error;
+          stderr(`head: cannot open ${headTailDiagnosticName(file)} for reading: ${systemErrorMessage(error)}\n`);
+          failed = true;
+        }
+        continue;
+      }
       if (file === "-" && files.length === 1 && headerMode !== "verbose") {
         if (bytesMode != null) {
           headWrite(raw.startsWith("-") ? readHeadFdExceptLastBytes(0, count) : readHeadStdinBytes(count));

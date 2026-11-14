@@ -7,6 +7,7 @@ import { SEEK_SET, cstrPath, headTailDiagnosticName, isWriteError, libc, localeQ
 import { UsageError, stderr, stdout } from "../shared/diagnostics.js";
 import { headTailHeaderMode, headTailShouldPrintHeader, isTailStreamingDevice, normalizeHeadTailArgs, parseByteCount, splitDelimitedByteRecords, tailFirstBytes } from "../shared/head-tail.js";
 import { POLLERR, POLLHUP, POLLNVAL, POLLOUT, pollFd, readStdinChunks } from "../shared/text.js";
+import { quoteOutputName } from "../shared/quoting.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
 export const SEEK_END = 2;
@@ -258,6 +259,7 @@ export async function tail(args) {
     const followStatus = await followTailFiles(followFiles, followOffsets, {
       followByName,
       inotifyMode: !opts["-disable-inotify"],
+      debug: opts.debug,
       retryInitialOpen,
       identities: followIdentities,
       inaccessible: followInaccessible,
@@ -307,6 +309,7 @@ export async function followTailFiles(files, offsets, options) {
             removedParentDirs.add(pathDirname(String(file)));
             stderr("tail: directory containing watched file was removed\n");
             stderr("tail: inotify cannot be used, reverting to polling\n");
+            if (options.debug) stderr("tail: using polling mode\n");
           }
           if (!s && !options.retryInitialOpen && await findTailMovedPath(file, options.identities.get(file))) {
             stderr("tail: no files remaining\n");
@@ -467,7 +470,7 @@ export function tailPidAlive(pid) {
 }
 
 export function tailDisplayName(file) {
-  return file === "-" ? "standard input" : file;
+  return file === "-" ? "standard input" : quoteOutputName(file);
 }
 
 export async function tailFollowIdentity(file, followByName = true) {

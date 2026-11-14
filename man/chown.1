@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH CHOWN "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH CHOWN "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 chown \- change file owner and group
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ chown \- change file owner and group
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 This manual page
 describes the BNU implementation of
 .BR chown .
@@ -95,15 +95,17 @@ Owner is unchanged if missing.  Group is unchanged if missing, but changed
 to login group if implied by a ':' following a symbolic OWNER.
 OWNER and GROUP may be numeric as well as symbolic.
 .SH EXAMPLES
-.TP
+.PD 0
+.TP 21
 chown root /u
 Change the owner of /u to "root".
-.TP
+.TP 21
 chown root:staff /u
 Likewise, but also change its group to "staff".
-.TP
+.TP 21
 chown \-hR root /u
 Change the owner of /u and subfiles to "root".
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by David MacKenzie and Jim Meyering.

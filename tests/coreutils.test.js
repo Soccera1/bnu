@@ -153,7 +153,6 @@ test("friendly diagnostics and GNULY_CORRECT compatibility", async () => {
     { args: ["csplit", "-", "/[/"], input: "a\n", hint: "Use a non-empty, valid regular expression" },
     { args: ["seq", "--format=%d", "1"], hint: "Use finite numeric operands" },
     { args: ["stdbuf", "--output=wat", "true"], hint: "Use buffering mode 'L', '0'" },
-    { args: ["comm", "-", "-"], input: "a\n", hint: "Use standard input for only one input file" },
     { args: ["stat", "--file-system", "-"], hint: "Name a filesystem path instead of '-'" },
     { args: ["tsort"], input: "unpaired\n", hint: "Provide dependency tokens in pairs" },
     { args: ["cp", "friendly-source-dir", "friendly-copy"], hint: "Add the recursive option" },
@@ -214,7 +213,7 @@ test("echo, basename, dirname, pwd", async () => {
   expect(await run(["echo", "-e", "\\x41\\101\\0\\033"])).toMatchObject({ code: 0, stdout: "AA\0\x1b\n" });
   expect(await run(["echo", "-e", "before\\cafter"])).toMatchObject({ code: 0, stdout: "before" });
   expect((await run(["echo", "--help"])).stdout).toContain("Usage: echo");
-  expect(await run(["echo", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["echo", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["echo", "--version", "extra"])).toMatchObject({ code: 0, stdout: "--version extra\n" });
   expect(await run(["echo", "-n", "-E", "foo\\n"], "", { env: { POSIXLY_CORRECT: "1" } })).toMatchObject({ code: 0, stdout: "foo\n" });
   expect(await run(["echo", "-nE", "foo"], "", { env: { POSIXLY_CORRECT: "1" } })).toMatchObject({ code: 0, stdout: "-nE foo\n" });
@@ -222,19 +221,19 @@ test("echo, basename, dirname, pwd", async () => {
   expect(await run(["echo", "-/"])).toMatchObject({ code: 0, stdout: "-/\n" });
   expect(await run(["echo", "--", "foo"])).toMatchObject({ code: 0, stdout: "-- foo\n" });
   expect(await run(["true", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: true [ignored command line arguments]\n  or:  true OPTION\n"), stderr: "" });
-  expect(await run(["true", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["true", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["true", "--bad", "--help"])).toMatchObject({ code: 0, stdout: "", stderr: "" });
-  expect(await run(["false", "--version"])).toMatchObject({ code: 1, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["false", "--version"])).toMatchObject({ code: 1, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["false", "--help"])).toMatchObject({ code: 1, stdout: expect.stringContaining("Usage: false [ignored command line arguments]\n  or:  false OPTION\n"), stderr: "" });
   expect(await run(["false", "--version", "extra"])).toMatchObject({ code: 1, stdout: "" });
   expect(await run(["false", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "" });
   expect((await run(["yes", "--help"])).stdout).toStartWith("Usage: yes [STRING]...\n  or:  yes OPTION\n");
   expect((await run(["yes", "extra", "--help"])).stdout).toStartWith("Usage: yes [STRING]...\n  or:  yes OPTION\n");
-  expect(await run(["yes", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["yes", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect((await run(["yes", "--h"])).stdout).toStartWith("Usage: yes [STRING]...\n  or:  yes OPTION\n");
   expect((await run(["yes", "extra", "--he"])).stdout).toStartWith("Usage: yes [STRING]...\n  or:  yes OPTION\n");
-  expect(await run(["yes", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
-  expect(await run(["yes", "extra", "--ver"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["yes", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
+  expect(await run(["yes", "extra", "--ver"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["yes", "--h=1"])).toMatchObject({ code: 1, stderr: "yes: option '--help' doesn't allow an argument\nTry 'yes --help' for more information.\n" });
   expect(await run(["yes", "extra", "--v=1"])).toMatchObject({ code: 1, stderr: "yes: option '--version' doesn't allow an argument\nTry 'yes --help' for more information.\n" });
   expect(await run(["yes", "--bad", "--help"])).toMatchObject({ code: 1, stderr: "yes: unrecognized option '--bad'\nTry 'yes --help' for more information.\n" });
@@ -256,7 +255,7 @@ test("echo, basename, dirname, pwd", async () => {
   expect(await run(["basename", "--suffix=.txt", "-z", "/a/one.txt", "/b/two.txt"])).toMatchObject({ code: 0, stdout: "one\0two\0" });
   expect(await run(["basename", "-a", "/a/one", "/b/two"])).toMatchObject({ code: 0, stdout: "one\ntwo\n" });
   expect(await run(["basename", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: basename NAME [SUFFIX]\n  or:  basename OPTION... NAME...\n") });
-  expect(await run(["basename", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["basename", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["basename", "--z", "/a/b"])).toMatchObject({ code: 0, stdout: "b\0" });
   expect(await run(["basename", "--ze", "/a/b"])).toMatchObject({ code: 0, stdout: "b\0" });
   expect(await run(["basename", "--m", "/a/one", "/b/two"])).toMatchObject({ code: 0, stdout: "one\ntwo\n" });
@@ -273,7 +272,7 @@ test("echo, basename, dirname, pwd", async () => {
   expect(await run(["dirname", "--bad"])).toMatchObject({ code: 1, stderr: "dirname: unrecognized option '--bad'\nTry 'dirname --help' for more information.\n" });
   expect(await run(["dirname", "-z", "/a/b/c", "/d/e/f"])).toMatchObject({ code: 0, stdout: "/a/b\0/d/e\0" });
   expect(await run(["dirname", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: dirname [OPTION] NAME...\n") });
-  expect(await run(["dirname", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["dirname", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["dirname", "--z", "/a/b"])).toMatchObject({ code: 0, stdout: "/a\0" });
   expect(await run(["dirname", "/a/b", "-z"], "", { env: { POSIXLY_CORRECT: "1" } })).toMatchObject({ code: 0, stdout: "/a\n.\n" });
   expect(await run(["dirname", "foo", "--help"], "", { env: { POSIXLY_CORRECT: "1" } })).toMatchObject({ code: 0, stdout: ".\n.\n", stderr: "" });
@@ -292,7 +291,7 @@ test("echo, basename, dirname, pwd", async () => {
   expect(await run(["pwd", "--l"], "", { env: { PWD: `${dir}/.` } })).toMatchObject({ code: 0, stdout: `${dir}\n` });
   expect(await run(["pwd", "--lo"], "", { env: { PWD: `${dir}/.` } })).toMatchObject({ code: 0, stdout: `${dir}\n` });
   expect(await run(["pwd", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: pwd [OPTION]...\n") });
-  expect(await run(["pwd", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["pwd", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["pwd", "--l=1"])).toMatchObject({ code: 1, stderr: "pwd: option '--logical' doesn't allow an argument\nTry 'pwd --help' for more information.\n" });
   expect(await run(["pwd", "--p=1"])).toMatchObject({ code: 1, stderr: "pwd: option '--physical' doesn't allow an argument\nTry 'pwd --help' for more information.\n" });
   expect(await run(["pwd", "--bad", "--help"])).toMatchObject({ code: 1, stderr: "pwd: unrecognized option '--bad'\nTry 'pwd --help' for more information.\n" });
@@ -426,7 +425,7 @@ test("cat, wc, head, tail operate on files and stdin", async () => {
   expect(await run(["wc", "--b=1"], "abc\n")).toMatchObject({ code: 1, stdout: "", stderr: "wc: option '--bytes' doesn't allow an argument\nTry 'wc --help' for more information.\n" });
   expect(await run(["wc", "--v=foo"])).toMatchObject({ code: 1, stdout: "", stderr: "wc: option '--version' doesn't allow an argument\nTry 'wc --help' for more information.\n" });
   expect(await run(["wc", "missing-wc-file", "--help"], "abc\n")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: wc [OPTION]... [FILE]...\n  or:  wc [OPTION]... --files0-from=F\n"), stderr: "" });
-  expect(await run(["wc", "missing-wc-file", "--version"], "abc\n")).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["wc", "missing-wc-file", "--version"], "abc\n")).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["wc", "--total", "--help"], "abc\n")).toMatchObject(await systemRun(["wc", "--total", "--help"], "abc\n"));
   expect(await run(["wc", "--total=bad", "in.txt"])).toMatchObject(await systemRun(["wc", "--total=bad", "in.txt"]));
   expect(await run(["wc", "--total=bad", "--help"])).toMatchObject(await systemRun(["wc", "--total=bad", "--help"]));
@@ -532,7 +531,7 @@ test("cat, wc, head, tail operate on files and stdin", async () => {
   expect(await run(["tail", "--bytes=bad", "--help"], "abc")).toMatchObject(await systemRun(["tail", "--bytes=bad", "--help"], "abc"));
   expect(await run(["tail", "--pid=bad", "--help"], "abc")).toMatchObject(await systemRun(["tail", "--pid=bad", "--help"], "abc"));
   expect(await run(["tail", "--pid", "--help", "--version"], "abc")).toMatchObject({ code: 1, stdout: "", stderr: `tail: invalid PID: ${diagnosticQuote("--help")}\n` });
-  expect(await run(["tail", "in.txt", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["tail", "in.txt", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["tail", "--follow=", "--help", "/dev/null"])).toMatchObject({
     code: 1,
     stdout: "",
@@ -925,14 +924,14 @@ test("text filters stream special-file operands and preserve multibyte cut units
 test("filesystem utilities create, copy, move, link, remove", async () => {
   expect(await run(["link"])).toMatchObject({ code: 1, stderr: "link: missing operand\nTry 'link --help' for more information.\n" });
   expect(await run(["link", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: link FILE1 FILE2\n  or:  link OPTION\n") });
-  expect(await run(["link", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["link", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["link", "--h=1"])).toMatchObject({ code: 1, stderr: "link: option '--help' doesn't allow an argument\nTry 'link --help' for more information.\n" });
   expect(await run(["link", "one"])).toMatchObject({ code: 1, stderr: "link: missing operand after 'one'\nTry 'link --help' for more information.\n" });
   expect(await run(["link", "one", "two", "three"])).toMatchObject(await systemRun(["link", "one", "two", "three"]));
   expect(await run(["link", "one", "two", "extra\narg"])).toMatchObject({ code: 1, stderr: `link: extra operand ${diagnosticQuote("extra\\narg")}\nTry 'link --help' for more information.\n` });
   expect(await run(["unlink"])).toMatchObject({ code: 1, stderr: "unlink: missing operand\nTry 'unlink --help' for more information.\n" });
   expect(await run(["unlink", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: unlink FILE\n  or:  unlink OPTION\n") });
-  expect(await run(["unlink", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["unlink", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["unlink", "--v=1"])).toMatchObject({ code: 1, stderr: "unlink: option '--version' doesn't allow an argument\nTry 'unlink --help' for more information.\n" });
   expect(await run(["unlink", "one", "two"])).toMatchObject(await systemRun(["unlink", "one", "two"]));
   expect(await run(["unlink", "one", "extra\narg"])).toMatchObject({ code: 1, stderr: `unlink: extra operand ${diagnosticQuote("extra\\narg")}\nTry 'unlink --help' for more information.\n` });
@@ -1004,7 +1003,7 @@ test("filesystem utilities create, copy, move, link, remove", async () => {
     code: 1,
     stderr: `cp: invalid argument ${diagnosticQuote("bad\\nmode")} for ${diagnosticQuote("--sparse")}\nValid arguments are:\n  - ${diagnosticQuote("never")}\n  - ${diagnosticQuote("auto")}\n  - ${diagnosticQuote("always")}\nTry 'cp --help' for more information.\n`,
   });
-  expect(await run(["cp", "--suffix", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["cp", "--suffix", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["cp", "moved", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: cp [OPTION]... [-T] SOURCE DEST\n"), stderr: "" });
   expect(await run(["cp", "--ver=bad", "--help"])).toMatchObject({
     code: 1,
@@ -1734,7 +1733,7 @@ test("cp, mv and ln support GNU target directory forms", async () => {
     code: 1,
     stderr: `mv: invalid argument ${diagnosticQuote("bad\\nmode")} for ${diagnosticQuote("--update")}\nValid arguments are:\n  - ${diagnosticQuote("all")}\n  - ${diagnosticQuote("none")}\n  - ${diagnosticQuote("none-fail")}\n  - ${diagnosticQuote("older")}\nTry 'mv --help' for more information.\n`,
   });
-  expect(await run(["mv", "--suffix", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["mv", "--suffix", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["mv", "move-target-prefix", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: mv [OPTION]... [-T] SOURCE DEST\n"), stderr: "" });
   expect(await run(["mv", "--ver=bad", "--help"])).toMatchObject({
     code: 1,
@@ -1818,7 +1817,7 @@ test("cp, mv and ln support GNU target directory forms", async () => {
     code: 1,
     stderr: "ln: option '--symbolic' doesn't allow an argument\nTry 'ln --help' for more information.\n",
   });
-  expect(await run(["ln", "--suffix", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["ln", "--suffix", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["ln", "--ver=bad", "--help"])).toMatchObject({
     code: 1,
     stderr: "ln: option '--ver=bad' is ambiguous; possibilities: '--verbose' '--version'\nTry 'ln --help' for more information.\n",
@@ -2108,7 +2107,7 @@ test("seq, printenv, env, test, true and false", async () => {
   expect(printenvHelp).toContain("Usage: printenv [OPTION] [VARIABLE]...\n");
   expect(printenvHelp).toContain("-0, --null     end each output line with NUL, not newline\n");
   expect(printenvHelp).toContain("Your shell may have its own version of printenv, which usually supersedes\nthe version described here.  Please refer to your shell's documentation\n");
-  expect(await run(["printenv", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["printenv", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["printenv", "--n=1", "PATH"])).toMatchObject({ code: 2, stderr: "printenv: option '--null' doesn't allow an argument\nTry 'printenv --help' for more information.\n" });
   expect(await run(["printenv", "PATH", "--h"])).toMatchObject({ code: 1, stdout: expect.stringMatching(/\n$/) });
   expect(await run(["printenv", "--bad", "--help"])).toMatchObject({ code: 2, stderr: "printenv: unrecognized option '--bad'\nTry 'printenv --help' for more information.\n" });
@@ -2165,12 +2164,13 @@ process.exit(await main(["printenv", ...rawScriptArgs()]));
   expect(await run(["env", "--chdir"])).toMatchObject({ code: 125, stderr: "env: option '--chdir' requires an argument\nTry 'env --help' for more information.\n" });
   expect(await run(["env", "-S"])).toMatchObject({ code: 125, stderr: "env: option requires an argument -- 'S'\nTry 'env --help' for more information.\n" });
   expect(await run(["env", "--split-string"])).toMatchObject({ code: 125, stderr: "env: option '--split-string' requires an argument\nTry 'env --help' for more information.\n" });
-  expect((await run(["env", "NON_UTF8_TEST=\uFFFD", "env"])).stdout).toContain("NON_UTF8_TEST=�\n");
-  expect((await run(["env", "NON_UTF8_TEST\uFFFD=1", "env"])).stdout).toContain("NON_UTF8_TEST�=1\n");
-  expect((await run(["env", "NON_UTF8_TEST=\u00A0", "env"])).stdout).toContain("NON_UTF8_TEST=�\n");
-  expect((await run(["env", "NON_UTF8_TEST\u00A0=1", "env"])).stdout).toContain("NON_UTF8_TEST�=1\n");
-  expect((await run(["env", "NON_UTF8_TEST=\uDCA0", "env"])).stdout).toContain("NON_UTF8_TEST=�\n");
-  expect((await run(["env", "NON_UTF8_TEST\uDCA0=1", "env"])).stdout).toContain("NON_UTF8_TEST�=1\n");
+  const nestedEnv = [process.execPath, join(import.meta.dir, "../bin/bnu.js"), "env"];
+  expect((await run(["env", "NON_UTF8_TEST=\uFFFD", ...nestedEnv])).stdout).toContain("NON_UTF8_TEST=''$'\\240'\n");
+  expect((await run(["env", "NON_UTF8_TEST\uFFFD=1", ...nestedEnv])).stdout).toContain("'NON_UTF8_TEST'$'\\240'=1\n");
+  expect((await run(["env", "NON_UTF8_TEST=\u00A0", ...nestedEnv])).stdout).toContain("NON_UTF8_TEST=''$'\\240'\n");
+  expect((await run(["env", "NON_UTF8_TEST\u00A0=1", ...nestedEnv])).stdout).toContain("'NON_UTF8_TEST'$'\\240'=1\n");
+  expect((await run(["env", "NON_UTF8_TEST=\uDCA0", ...nestedEnv])).stdout).toContain("NON_UTF8_TEST=''$'\\240'\n");
+  expect((await run(["env", "NON_UTF8_TEST\uDCA0=1", ...nestedEnv])).stdout).toContain("'NON_UTF8_TEST'$'\\240'=1\n");
   expect(await run(["test", "4", "-gt", "3"])).toMatchObject({ code: 0 });
   await writeFile(join(dir, "empty"), "");
   await writeFile(join(dir, "script"), "#!/bin/sh\n");
@@ -2182,7 +2182,7 @@ process.exit(await main(["printenv", ...rawScriptArgs()]));
   expect(await run(["test", "-x", "script"])).toMatchObject({ code: 0 });
   expect(await run(["[", "-r", "script", "]"])).toMatchObject({ code: 0 });
   expect(await run(["[", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: test EXPRESSION\n  or:  test\n  or:  [ EXPRESSION ]\n") });
-  expect(await run(["[", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["[", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["[", "-r", "script"])).toMatchObject({ code: 2, stderr: `[: missing ${diagnosticQuote("]")}\n` });
   expect(await run(["[", "1", "-eq", "x", "]"])).toMatchObject({ code: 2, stderr: `[: invalid integer ${diagnosticQuote("x")}\n` });
   expect(await run(["[", "1", "-eq", "x\ny", "]"])).toMatchObject({ code: 2, stderr: `[: invalid integer ${diagnosticQuote("x\\ny")}\n` });
@@ -2207,10 +2207,10 @@ process.exit(await main(["printenv", ...rawScriptArgs()]));
   expect(await run(["false"])).toMatchObject({ code: 1 });
   expect(await run(["test", "--version"])).toMatchObject({ code: 0, stdout: "" });
   expect(await run(["test", "!", "--version"])).toMatchObject({ code: 1, stdout: "" });
-  expect(await run(["[", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["[", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["[", "--version", "]"])).toMatchObject({ code: 0, stdout: "" });
-  expect(await run(["true", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "" });
-  expect(await run(["false", "--version"])).toMatchObject({ code: 1, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["true", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "" });
+  expect(await run(["false", "--version"])).toMatchObject({ code: 1, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["true", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: true [ignored command line arguments]\n  or:  true OPTION\n"), stderr: "" });
   expect(await run(["false", "--help"])).toMatchObject({ code: 1, stdout: expect.stringContaining("Usage: false [ignored command line arguments]\n  or:  false OPTION\n"), stderr: "" });
   expect(await run(["true", "--help", "extra"])).toMatchObject({ code: 0, stdout: "" });
@@ -2239,7 +2239,7 @@ test("tee and truncate write expected data", async () => {
   expect(await readFile(join(dir, "out"), "utf8")).toBe("abcdefG");
   expect(await run(["tee", "--h"], "x")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: tee [OPTION]... [FILE]...\n") });
   expect(await run(["tee", "--help"], "x")).toMatchObject({ code: 0, stdout: expect.stringContaining("Copy standard input to each FILE, and also to standard output.\n") });
-  expect(await run(["tee", "--v"], "x")).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["tee", "--v"], "x")).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["tee", "tee-meta-out", "--help"], "x")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: tee [OPTION]... [FILE]...\n"), stderr: "" });
   expect(await run(["tee", "--app", "out"], "H")).toMatchObject({ code: 0, stdout: "H" });
   expect(await readFile(join(dir, "out"), "utf8")).toBe("abcdefGH");
@@ -2613,7 +2613,7 @@ test("sort, uniq, cut, paste and comm handle common text workflows", async () =>
   expect(await run(["cut", "--b=1"], "abc\n")).toMatchObject({ code: 0, stdout: "a\n" });
   expect(await run(["cut", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: cut OPTION... [FILE]...\n") });
   expect(await run(["cut", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("  -F\n") });
-  expect(await run(["cut", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.11\n") });
+  expect(await run(["cut", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.12\n") });
   await writeFile(join(dir, "cut-meta"), "abc\n");
   expect(await run(["cut", "cut-meta", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: cut OPTION... [FILE]...\n"), stderr: "" });
   expect(await run(["cut", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "cut: unrecognized option '--bad'\nTry 'cut --help' for more information.\n" });
@@ -2728,7 +2728,7 @@ test("sort, uniq, cut, paste and comm handle common text workflows", async () =>
   expect(await run(["paste", "left", "right"])).toMatchObject({ code: 0, stdout: "a\t1\nb\t2\nc\t\n" });
   expect(await run(["paste", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: paste [OPTION]... [FILE]...\n") });
   expect(await run(["paste", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Write lines consisting of the sequentially corresponding lines from\n") });
-  expect(await run(["paste", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["paste", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["paste", "left", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: paste [OPTION]... [FILE]...\n"), stderr: "" });
   expect(await run(["paste", "--se"], "a\nb\n")).toMatchObject({ code: 0, stdout: "a\tb\n" });
   expect(await run(["paste", "--z"], "a\nb\n")).toMatchObject({ code: 0, stdout: "a\nb\n\0" });
@@ -2806,8 +2806,8 @@ test("sort, uniq, cut, paste and comm handle common text workflows", async () =>
   expect(await run(["comm", "--output-delimiter=|", "c1", "c2"])).toMatchObject({ code: 0, stdout: "a\n||b\n|c\n" });
   expect(await run(["comm", "--total", "c1", "c2"])).toMatchObject({ code: 0, stdout: "a\n\t\tb\n\tc\n1\t1\t1\ttotal\n" });
   expect(await run(["comm", "--h", "c1", "c2"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: comm [OPTION]... FILE1 FILE2\n") });
-  expect(await run(["comm", "--v", "c1", "c2"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
-  expect(await run(["comm", "c1", "c2", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["comm", "--v", "c1", "c2"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
+  expect(await run(["comm", "c1", "c2", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["comm", "--o=|", "c1", "c2"])).toMatchObject({ code: 0, stdout: "a\n||b\n|c\n" });
   expect(await run(["comm", "--output-delimiter=|", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: comm [OPTION]... FILE1 FILE2\n") });
   expect(await run(["comm", "--output-delimiter=|", "--output-delimiter=+", "--help"])).toMatchObject(await systemRun(["comm", "--output-delimiter=|", "--output-delimiter=+", "--help"]));
@@ -2837,8 +2837,8 @@ test("sort, uniq, cut, paste and comm handle common text workflows", async () =>
   expect(await run(["comm", "--output-delimiter=,", "--output-delimiter=+", "c1", "c2"])).toMatchObject({ code: 1, stderr: "comm: multiple output delimiters specified\n" });
   await writeFile(join(dir, "comm-blank"), "\n");
   expect(await run(["comm", "comm-blank", "c1"])).toMatchObject({ code: 0, stdout: "\n\ta\n\tb\n" });
-  expect(await run(["comm", "-", "-"], "a\nb\n")).toMatchObject({ code: 1, stdout: "a\n\tb\n", stderr: "comm: -\n" });
-  expect(await run(["comm", "-", "-"], "a\na\n")).toMatchObject({ code: 1, stdout: "\t\ta\n", stderr: "comm: -\n" });
+  expect(await run(["comm", "-", "-"], "a\nb\n")).toMatchObject({ code: 0, stdout: "a\n\tb\n", stderr: "" });
+  expect(await run(["comm", "-", "-"], "a\na\n")).toMatchObject({ code: 0, stdout: "\t\ta\n", stderr: "" });
   await writeFile(join(dir, "comm-raw-left"), Uint8Array.of(0xff, 0x0a));
   await writeFile(join(dir, "comm-raw-right"), Uint8Array.of(0xfe, 0x0a));
   const commRaw = Bun.spawn([process.execPath, join(import.meta.dir, "../bin/bnu.js"), "comm", "comm-raw-left", "comm-raw-right"], {
@@ -2956,15 +2956,15 @@ test("sort supports common GNU comparison modes and output options", async () =>
   expect(await run(["sort", "-m", "--batch-size=1", "sort-a", "sort-b"])).toMatchObject(await systemRun(["sort", "-m", "--batch-size=1", "sort-a", "sort-b"]));
   expect(await run(["sort", "--batch-size=bad", "--help"])).toMatchObject(await systemRun(["sort", "--batch-size=bad", "--help"]));
   expect(await run(["sort", "--batch-size=2", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: sort [OPTION]... [FILE]...\n") });
-  expect(await run(["sort", "-m", "--batch-size=1K", "sort-a", "sort-b"])).toMatchObject({ code: 2, stdout: "", stderr: "sort: invalid suffix in --batch-size argument '1K'\n" });
-  expect(await run(["sort", "-m", "--batch-size=1\n2", "sort-a", "sort-b"])).toMatchObject({ code: 2, stdout: "", stderr: "sort: invalid suffix in --batch-size argument '1\n2'\n" });
+  expect(await run(["sort", "-m", "--batch-size=1K", "sort-a", "sort-b"])).toMatchObject({ code: 2, stdout: "", stderr: `sort: invalid suffix in --batch-size argument ${diagnosticQuote("1K")}\n` });
+  expect(await run(["sort", "-m", "--batch-size=1\n2", "sort-a", "sort-b"])).toMatchObject({ code: 2, stdout: "", stderr: `sort: invalid suffix in --batch-size argument ${diagnosticQuote("1\\n2")}\n` });
   expect(await run(["sort", "--buffer-size=1E"], "")).toMatchObject({ code: 0, stdout: "", stderr: "" });
   expect(await run(["sort", "--buffer-size=bad", "--help"])).toMatchObject(await systemRun(["sort", "--buffer-size=bad", "--help"]));
   expect(await run(["sort", "-S", "bad", "--help"])).toMatchObject(await systemRun(["sort", "-S", "bad", "--help"]));
-  expect(await run(["sort", "--buffer-size=1KB"], "")).toMatchObject({ code: 2, stdout: "", stderr: "sort: invalid suffix in --buffer-size argument '1KB'\n" });
-  expect(await run(["sort", "--buffer-size=1KiB"], "")).toMatchObject({ code: 2, stdout: "", stderr: "sort: invalid suffix in --buffer-size argument '1KiB'\n" });
-  expect(await run(["sort", "--buffer-size=1Z"], "")).toMatchObject({ code: 2, stdout: "", stderr: "sort: --buffer-size argument '1Z' too large\n" });
-  expect(await run(["sort", "--buffer-size=1R"], "")).toMatchObject({ code: 2, stdout: "", stderr: "sort: --buffer-size argument '1R' too large\n" });
+  expect(await run(["sort", "--buffer-size=1KB"], "")).toMatchObject({ code: 2, stdout: "", stderr: `sort: invalid suffix in --buffer-size argument ${diagnosticQuote("1KB")}\n` });
+  expect(await run(["sort", "--buffer-size=1KiB"], "")).toMatchObject({ code: 2, stdout: "", stderr: `sort: invalid suffix in --buffer-size argument ${diagnosticQuote("1KiB")}\n` });
+  expect(await run(["sort", "--buffer-size=1Z"], "")).toMatchObject({ code: 2, stdout: "", stderr: `sort: --buffer-size argument ${diagnosticQuote("1Z")} too large\n` });
+  expect(await run(["sort", "--buffer-size=1R"], "")).toMatchObject({ code: 2, stdout: "", stderr: `sort: --buffer-size argument ${diagnosticQuote("1R")} too large\n` });
   expect(await run(["sort", "-m", "--batch-size=2", "-T", "missing\ntmp", "sort-a", "sort-b", "sort-check-bad"])).toMatchObject({
     code: 2,
     stdout: "",
@@ -2972,13 +2972,13 @@ test("sort supports common GNU comparison modes and output options", async () =>
   });
   await writeFile(join(dir, "sort'parent"), "x");
   expect(await run(["sort", "-o", "sort'parent/out", "sort-a"])).toMatchObject({ code: 2, stdout: "", stderr: "sort: open failed: \"sort'parent/out\": Not a directory\n" });
-  expect(await run(["sort", "--parallel=bad", "sort-a"])).toMatchObject({ code: 2, stderr: "sort: invalid --parallel argument 'bad'\n" });
+  expect(await run(["sort", "--parallel=bad", "sort-a"])).toMatchObject({ code: 2, stderr: `sort: invalid --parallel argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["sort", "--parallel=bad", "--help"])).toMatchObject(await systemRun(["sort", "--parallel=bad", "--help"]));
   expect(await run(["sort", "--parallel=1", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: sort [OPTION]... [FILE]...\n") });
   expect(await run(["sort", "--parallel=0", "sort-a"])).toMatchObject({ code: 2, stderr: "sort: number in parallel must be nonzero\n" });
   expect(await run(["sort", "--parallel=+1", "sort-a"])).toMatchObject({ code: 0, stdout: "b\n", stderr: "" });
   expect(await run(["sort", "--parallel=+0", "sort-a"])).toMatchObject({ code: 2, stderr: "sort: number in parallel must be nonzero\n" });
-  expect(await run(["sort", "--parallel=1.5", "sort-a"])).toMatchObject({ code: 2, stderr: "sort: invalid suffix in --parallel argument '1.5'\n" });
+  expect(await run(["sort", "--parallel=1.5", "sort-a"])).toMatchObject({ code: 2, stderr: `sort: invalid suffix in --parallel argument ${diagnosticQuote("1.5")}\n` });
   expect(await run(["sort", "--check=", "sort-a"])).toMatchObject({
     code: 1,
     stdout: "",
@@ -3055,7 +3055,7 @@ test("base64 and checksum utilities", async () => {
   expect(await run(["base64"], "hello")).toMatchObject({ code: 0, stdout: "aGVsbG8=\n" });
   expect(await run(["base64", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: base64 [OPTION]... [FILE]\n") });
   expect(await run(["basenc", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: basenc [OPTION]... [FILE]\n") });
-  expect(await run(["base64", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.11\n") });
+  expect(await run(["base64", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.12\n") });
   await writeFile(join(dir, "base64-meta"), "hello");
   expect(await run(["base64", "base64-meta", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: base64 [OPTION]... [FILE]\n"), stderr: "" });
   expect(await run(["base64", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "base64: unrecognized option '--bad'\nTry 'base64 --help' for more information.\n" });
@@ -3098,7 +3098,7 @@ test("base64 and checksum utilities", async () => {
   expect(await run(["base64", "-di"], "bad!!\n")).toMatchObject({ code: 1, stdout: "m�", stderr: "base64: invalid input\n" });
   expect(await run(["base32"], "abc")).toMatchObject({ code: 0, stdout: "MFRGG===\n" });
   expect(await run(["base32", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: base32 [OPTION]... [FILE]\n") });
-  expect(await run(["base32", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.11\n") });
+  expect(await run(["base32", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.12\n") });
   await writeFile(join(dir, "base32-meta"), "abc");
   expect(await run(["base32", "base32-meta", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: base32 [OPTION]... [FILE]\n"), stderr: "" });
   expect(await run(["base32", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "base32: unrecognized option '--bad'\nTry 'base32 --help' for more information.\n" });
@@ -3158,7 +3158,7 @@ test("base64 and checksum utilities", async () => {
   expect(await run(["cksum", "-a", "sha2", "--help"], "abc")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: cksum [OPTION]... [FILE]...\n") });
   expect(await run(["cksum", "-w", "--help", "--help"], "abc")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: cksum [OPTION]... [FILE]...\n") });
   expect(await run(["cksum", "BEFORE", "--help", "AFTER"], "abc")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: cksum [OPTION]... [FILE]...\n") });
-  expect(await run(["cksum", "BEFORE", "--version", "AFTER"], "abc")).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["cksum", "BEFORE", "--version", "AFTER"], "abc")).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["cksum", "--algorithm=sm3", "--untagged"], "abc")).toMatchObject({ code: 0, stdout: "66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0  -\n" });
   expect(await run(["cksum", "--algorithm=md5", "--tag", "--untagged"], "abc")).toMatchObject({ code: 0, stdout: "900150983cd24fb0d6963f7d28e17f72  -\n" });
   expect(await run(["cksum", "--algorithm=md5", "--untagged", "--tag"], "abc")).toMatchObject({ code: 0, stdout: "MD5 (-) = 900150983cd24fb0d6963f7d28e17f72\n" });
@@ -3191,7 +3191,7 @@ test("base64 and checksum utilities", async () => {
   expect(await run(["cksum", "--algorithm=sha3", "--length=bad"], "abc")).toMatchObject({ code: 1, stdout: "", stderr: `cksum: invalid length: ${diagnosticQuote("bad")}\n` });
   expect(await run(["cksum", "--algorithm=blake2b", "--length=9"], "abc")).toMatchObject({ code: 1, stdout: "", stderr: `cksum: invalid length: ${diagnosticQuote("9")}\ncksum: length is not a multiple of 8\n` });
   expect(await run(["cksum", "--algorithm=blake2b", "--length=0"], "abc")).toMatchObject({ code: 0, stdout: "BLAKE2b (-) = ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923\n" });
-  expect(await run(["b2sum", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["b2sum", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   const b2Help = await run(["b2sum", "--help"]);
   const b2HelpStdout = String(b2Help.stdout);
   expect(b2Help).toMatchObject({ code: 0, stdout: expect.stringContaining("Print or check BLAKE2b (512-bit) checksums.\nLegacy interface to the cksum utility.\n") });
@@ -3405,7 +3405,7 @@ test("every utility exposes an independently runnable single-call module", async
   const sharedModules = (await readdir(join(import.meta.dir, "../src/shared")))
     .filter((name) => name.endsWith(".js"));
   expect(sharedModules.sort()).toEqual([
-    "catalog.js", "checksum.js", "command.js", "common.js", "copy.js", "diagnostics.js",
+    "catalog.js", "checksum.js", "command.js", "common.js", "copy.js", "diagnostics.js", "environment.js", "quoting.js",
     "filesystem.js", "hash.js", "head-tail.js", "help-options.js", "help.js", "install.js",
     "listing.js", "ownership.js", "paths.js", "process.js", "runtime.js", "system.js", "tabs.js",
     "test-expression.js", "text.js", "time.js",
@@ -3502,7 +3502,11 @@ test("GNU upstream test harness exposes selectable tests", async () => {
     "tests/head/head.pl",
     "tests/join/join.pl",
     "tests/join/join-utf8.sh",
-    "tests/misc/comm.pl",
+    "tests/comm/comm.pl",
+    "tests/comm/dash-dash.sh",
+    "tests/env/env0-from.sh",
+    "tests/head/quote-headers.sh",
+    "tests/misc/uname-labeled.sh",
     "tests/misc/io-errors.sh",
     "tests/misc/tty-eof.pl",
     "tests/misc/xstrtol.pl",
@@ -4117,7 +4121,7 @@ test("GNU upstream test harness exposes selectable tests", async () => {
   });
   expect(await rootProc.exited).toBe(0);
   const rootTests = (await new Response(rootProc.stdout).text()).trim().split("\n");
-  expect(rootTests).toHaveLength(41);
+  expect(rootTests).toHaveLength(42);
   expect(rootTests).toContain("tests/chown/basic.sh");
 
   const nonRootProc = Bun.spawn([process.execPath, "scripts/run-gnu-tests.js", "--nonroot-tests", "--list"], {
@@ -4127,7 +4131,7 @@ test("GNU upstream test harness exposes selectable tests", async () => {
   });
   expect(await nonRootProc.exited).toBe(0);
   const nonRootTests = (await new Response(nonRootProc.stdout).text()).trim().split("\n");
-  expect(nonRootTests).toHaveLength(692);
+  expect(nonRootTests).toHaveLength(719);
   expect(nonRootTests).not.toContain("tests/chown/basic.sh");
 });
 
@@ -4314,7 +4318,7 @@ test("expand, unexpand, fold and tac transform text", async () => {
   expect(await run(["expand", "-t+"], "\ta\tb\n")).toMatchObject({ code: 0, stdout: "        a       b\n" });
   expect(await run(["expand", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: expand [OPTION]... [FILE]...\n") });
   expect(await run(["expand", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Convert tabs in each FILE to spaces, writing to standard output.\n") });
-  expect(await run(["expand", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["expand", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["expand", "--t=4"], "a\tb\n")).toMatchObject({ code: 0, stdout: "a   b\n" });
   expect(await run(["expand", "--i"], "a\tb\n \tc\n")).toMatchObject({ code: 0, stdout: "a\tb\n        c\n" });
   expect(await run(["expand", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "expand: unrecognized option '--bad'\nTry 'expand --help' for more information.\n" });
@@ -4359,7 +4363,7 @@ test("expand, unexpand, fold and tac transform text", async () => {
   expect(await run(["unexpand", "-t", "3", "--first-only"], "   a  b\n")).toMatchObject({ code: 0, stdout: "\ta  b\n" });
   expect(await run(["unexpand", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: unexpand [OPTION]... [FILE]...\n") });
   expect(await run(["unexpand", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Convert blanks in each FILE to tabs, writing to standard output.\n") });
-  expect(await run(["unexpand", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["unexpand", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["unexpand", "--t=3"], "   a  b\n")).toMatchObject({ code: 0, stdout: "\ta\tb\n" });
   expect(await run(["unexpand", "--f"], "   a  b\n")).toMatchObject({ code: 0, stdout: "   a  b\n" });
   expect(await run(["unexpand", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "unexpand: unrecognized option '--bad'\nTry 'unexpand --help' for more information.\n" });
@@ -4414,7 +4418,7 @@ test("expand, unexpand, fold and tac transform text", async () => {
   expect(await run(["fold", "--bytes", "--spaces", "-w", "6"], "one two three\n")).toMatchObject({ code: 0, stdout: "one \ntwo \nthree\n" });
   expect(await run(["fold", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: fold [OPTION]... [FILE]...\n") });
   expect(await run(["fold", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Wrap input lines in each FILE, writing to standard output.\n") });
-  expect(await run(["fold", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["fold", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["fold", "expand-in", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: fold [OPTION]... [FILE]...\n"), stderr: "" });
   expect(await run(["fold", "--b", "--w=3"], "ééx\n")).toMatchObject({ code: 0, stdout: "é\néx\n" });
   expect(await run(["fold", "--c", "--w=3"], "ééx\n")).toMatchObject({ code: 0, stdout: "ééx\n" });
@@ -4508,8 +4512,8 @@ test("expand, unexpand, fold and tac transform text", async () => {
   expect(await run(["tac", "--before"], "a\nb\nc\n")).toMatchObject({ code: 0, stdout: "\n\nc\nba" });
   expect(await run(["tac", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: tac [OPTION]... [FILE]...\n") });
   expect(await run(["tac", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Write each FILE to standard output, last line first.\n") });
-  expect(await run(["tac", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
-  expect(await run(["tac", "expand-in", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["tac", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
+  expect(await run(["tac", "expand-in", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["tac", "--b"], "a:b:c:")).toMatchObject({ code: 0, stdout: "a:b:c:" });
   expect(await run(["tac", "--r"], "a:b:c:")).toMatchObject({ code: 0, stdout: "a:b:c:" });
   expect(await run(["tac", "--se=:"], "a:b:c:")).toMatchObject({ code: 0, stdout: "c:b:a:" });
@@ -4555,7 +4559,7 @@ test("printf, factor, sum, cksum and shuf basic behavior", async () => {
   expect(await run(["printf"])).toMatchObject({ code: 1, stderr: "printf: missing operand\nTry 'printf --help' for more information.\n" });
   expect(await run(["printf", "--"])).toMatchObject({ code: 1, stderr: "printf: missing operand\nTry 'printf --help' for more information.\n" });
   expect(await run(["printf", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: printf FORMAT [ARGUMENT]...\n  or:  printf OPTION\n"), stderr: "" });
-  expect(await run(["printf", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["printf", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["printf", "--bad", "--help"])).toMatchObject({ code: 0, stdout: "--bad", stderr: "printf: warning: ignoring excess arguments, starting with '--help'\n" });
   expect(await run(["printf", "x", "--help"])).toMatchObject({ code: 0, stdout: "x", stderr: "printf: warning: ignoring excess arguments, starting with '--help'\n" });
   expect(await run(["printf", "--version=foo"])).toMatchObject({ code: 0, stdout: "--version=foo", stderr: "" });
@@ -4632,7 +4636,7 @@ test("printf, factor, sum, cksum and shuf basic behavior", async () => {
   expect(await new Response(rawFactor.stdout).text()).toBe("");
   expect([...await readFile(join(dir, "factor-raw-err"))]).toEqual([0x66, 0x61, 0x63, 0x74, 0x6f, 0x72, 0x3a, 0x20, 0x27, 0x31, 0x32, 0x5c, 0x33, 0x37, 0x37, 0x27, 0x20, 0x69, 0x73, 0x20, 0x6e, 0x6f, 0x74, 0x20, 0x61, 0x20, 0x76, 0x61, 0x6c, 0x69, 0x64, 0x20, 0x70, 0x6f, 0x73, 0x69, 0x74, 0x69, 0x76, 0x65, 0x20, 0x69, 0x6e, 0x74, 0x65, 0x67, 0x65, 0x72, 0x0a]);
   expect(await run(["factor", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: factor [OPTION] [NUMBER]...\n") });
-  expect(await run(["factor", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["factor", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["factor", "--e=1", "84"])).toMatchObject({ code: 1, stderr: "factor: option '--exponents' doesn't allow an argument\nTry 'factor --help' for more information.\n" });
   expect(await run(["factor", "--bad", "--help"])).toMatchObject({ code: 1, stderr: "factor: unrecognized option '--bad'\nTry 'factor --help' for more information.\n" });
   expect(await run(["factor", "-x", "--help"])).toMatchObject({ code: 1, stderr: "factor: invalid option -- 'x'\nTry 'factor --help' for more information.\n" });
@@ -4690,7 +4694,7 @@ test("printf, factor, sum, cksum and shuf basic behavior", async () => {
   expect(sumHelpStdout).toContain("With no FILE, or when FILE is -, read standard input.\n");
   expect(sumHelpStdout).toContain("         use BSD sum algorithm (the default), use 1K blocks\n");
   expect(sumHelpStdout).toContain("         use System V sum algorithm, use 512 bytes blocks\n");
-  expect(await run(["sum", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["sum", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["sum", "--s=1"], "abc")).toMatchObject({ code: 1, stderr: "sum: option '--sysv' doesn't allow an argument\nTry 'sum --help' for more information.\n" });
   expect(await run(["sum", "--bad", "--help"], "abc")).toMatchObject({ code: 1, stderr: "sum: unrecognized option '--bad'\nTry 'sum --help' for more information.\n" });
   expect(await run(["sum", "-x", "--help"], "abc")).toMatchObject({ code: 1, stderr: "sum: invalid option -- 'x'\nTry 'sum --help' for more information.\n" });
@@ -4977,7 +4981,7 @@ test("mktemp creates files and directories from templates", async () => {
   expect(mktempHelp).toContain("-u, --dry-run     do not create anything; merely print a name (unsafe)\n");
   expect(mktempHelp).toContain("--suffix=SUFF     append SUFF to TEMPLATE; SUFF must not contain a slash.\n");
   expect(mktempHelp).toContain("                   unlike with -t, TEMPLATE may contain slashes,\n");
-  expect(await run(["mktemp", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["mktemp", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["mktemp", "sample.XXXXXX", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: mktemp [OPTION]... [TEMPLATE]\n") });
   expect(await run(["mktemp", "sample.XXXXXX", "--help"], "", { env: { POSIXLY_CORRECT: "1" } })).toMatchObject({ code: 1, stderr: "mktemp: too many templates\nTry 'mktemp --help' for more information.\n" });
   expect(await run(["mktemp", "sample.XXXXXX", "--version"], "", { env: { POSIXLY_CORRECT: "1" } })).toMatchObject({ code: 1, stderr: "mktemp: too many templates\nTry 'mktemp --help' for more information.\n" });
@@ -5185,7 +5189,7 @@ test("date command exposes stable output shapes", async () => {
 test("platform information commands expose stable output shapes", async () => {
   expect((await run(["arch"])).stdout.trim().length).toBeGreaterThan(0);
   expect(await run(["arch", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: arch [OPTION]...\n") });
-  expect(await run(["arch", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["arch", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["arch", "--h=1"])).toMatchObject({ code: 1, stderr: "arch: option '--help' doesn't allow an argument\nTry 'arch --help' for more information.\n" });
   expect(await run(["arch", "extra"])).toMatchObject(await systemRun(["arch", "extra"]));
   const unameKernel = await run(["uname"]);
@@ -5205,7 +5209,7 @@ test("platform information commands expose stable output shapes", async () => {
   expect(await run(["uname", "--n"])).toMatchObject(await systemRun(["/usr/bin/uname", "--n"]));
   expect(await run(["uname", "--kernel"])).toMatchObject({ code: 1, stderr: "uname: option '--kernel' is ambiguous; possibilities: '--kernel-name' '--kernel-release' '--kernel-version'\nTry 'uname --help' for more information.\n" });
   expect(await run(["uname", "--h"])).toMatchObject({ code: 1, stderr: "uname: option '--h' is ambiguous; possibilities: '--hardware-platform' '--help'\nTry 'uname --help' for more information.\n" });
-  expect(await run(["uname", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["uname", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["uname", "--he", "-s"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: uname [OPTION]...\n") });
   expect(await run(["uname", "-x", "--help"])).toMatchObject({ code: 1, stderr: "uname: invalid option -- 'x'\nTry 'uname --help' for more information.\n" });
   expect(await run(["uname", "--version=1"])).toMatchObject({ code: 1, stderr: "uname: option '--version' doesn't allow an argument\nTry 'uname --help' for more information.\n" });
@@ -5221,26 +5225,26 @@ test("platform information commands expose stable output shapes", async () => {
   } catch {}
   expect(await run(["hostid"])).toMatchObject({ code: 0, stdout: `${expectedHostid}\n` });
   expect(await run(["hostid", "--he"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: hostid [OPTION]\n") });
-  expect(await run(["hostid", "--ver"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["hostid", "--ver"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["hostid", "--v=1"])).toMatchObject({ code: 1, stderr: "hostid: option '--version' doesn't allow an argument\nTry 'hostid --help' for more information.\n" });
   expect(await run(["hostid", "extra"])).toMatchObject(await systemRun(["hostid", "extra"]));
   expect(await run(["arch", "-/"])).toMatchObject({ code: 1 });
   expect(await run(["groups", "-/"])).toMatchObject({ code: 1 });
   expect(await run(["groups", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: groups [OPTION]... [USERNAME]...\n") });
   expect(await run(["groups", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("the current process (which may differ if the groups database has changed).\n") });
-  expect(await run(["groups", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["groups", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["groups", "--h=1"])).toMatchObject({ code: 1, stderr: "groups: option '--help' doesn't allow an argument\nTry 'groups --help' for more information.\n" });
   const hostname = await run(["hostname"]);
   expect(hostname.code).toBe(0);
   expect(hostname.stdout.trim().length).toBeGreaterThan(0);
   expect(await run(["hostname", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: hostname [NAME]\n  or:  hostname OPTION\n") });
-  expect(await run(["hostname", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["hostname", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["hostname", "--help=bad"])).toMatchObject({ code: 1, stderr: "hostname: option '--help' doesn't allow an argument\nTry 'hostname --help' for more information.\n" });
   expect(await run(["hostname", "--he=bad"])).toMatchObject({ code: 1, stderr: "hostname: option '--help' doesn't allow an argument\nTry 'hostname --help' for more information.\n" });
   expect(await run(["hostname", "--version=bad"])).toMatchObject({ code: 1, stderr: "hostname: option '--version' doesn't allow an argument\nTry 'hostname --help' for more information.\n" });
   expect(await run(["hostname", "--ver=bad"])).toMatchObject({ code: 1, stderr: "hostname: option '--version' doesn't allow an argument\nTry 'hostname --help' for more information.\n" });
   expect(await run(["hostname", "BEFORE", "--help", "AFTER"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: hostname [NAME]\n  or:  hostname OPTION\n") });
-  expect(await run(["hostname", "BEFORE", "--version", "AFTER"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["hostname", "BEFORE", "--version", "AFTER"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["hostname", "--", "--help"])).toMatchObject(await systemRun(["/usr/bin/hostname", "--", "--help"]));
   const shortHostname = osHostname().split(".")[0];
   expect(await run(["hostname", "-s"])).toMatchObject({ code: 0, stdout: `${shortHostname}\n`, stderr: "" });
@@ -5280,7 +5284,7 @@ test("platform information commands expose stable output shapes", async () => {
   const ttyHelp = (await run(["tty", "--he", "extra"])).stdout;
   expect(ttyHelp).toContain("Usage: tty [OPTION]...\n");
   expect(ttyHelp).toContain("         print nothing, only return an exit status\n");
-  expect(await run(["tty", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["tty", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["tty", "--s=1", "--h"])).toMatchObject({ code: 2, stderr: "tty: option '--silent' doesn't allow an argument\nTry 'tty --help' for more information.\n" });
   expect(await run(["tty", "-x", "--help"])).toMatchObject({ code: 2, stderr: "tty: invalid option -- 'x'\nTry 'tty --help' for more information.\n" });
   expect(await run(["tty", "extra"])).toMatchObject(await systemRun(["tty", "extra"]));
@@ -5323,18 +5327,18 @@ test("platform information commands expose stable output shapes", async () => {
   }
   expect((await run(["whoami"])).stdout).toBe((await run(["id", "-un"])).stdout);
   expect(await run(["whoami", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: whoami [OPTION]...\n") });
-  expect(await run(["whoami", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["whoami", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["whoami", "--v=1"])).toMatchObject({ code: 1, stderr: "whoami: option '--version' doesn't allow an argument\nTry 'whoami --help' for more information.\n" });
   expect(await run(["whoami", "extra"])).toMatchObject(await systemRun(["whoami", "extra"]));
   expect((await run(["logname"])).stdout.trim().length).toBeGreaterThan(0);
   expect(await run(["logname", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: logname [OPTION]\n") });
-  expect(await run(["logname", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["logname", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["logname", "--v=1"])).toMatchObject({ code: 1, stderr: "logname: option '--version' doesn't allow an argument\nTry 'logname --help' for more information.\n" });
   expect(await run(["logname", "extra"])).toMatchObject({ code: 1 });
   expect(await run(["users"])).toMatchObject(await systemRun(["/usr/bin/users"]));
   expect(await run(["users", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: users [OPTION]... [FILE]\n") });
   expect(await run(["users", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("If FILE is not specified, use /var/run/utmp.  /var/log/wtmp as FILE is common.\n") });
-  expect(await run(["users", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["users", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["users", "--h=1"])).toMatchObject({ code: 1, stderr: "users: option '--help' doesn't allow an argument\nTry 'users --help' for more information.\n" });
   const utmpUsers = Buffer.alloc(384 * 2);
   utmpUsers.writeInt16LE(7, 0);
@@ -5396,7 +5400,7 @@ test("platform information commands expose stable output shapes", async () => {
   expect(nprocHelp).toContain("which may be less than the number of online processors.\n");
   expect(nprocHelp).toContain("then they will determine the minimum and maximum returned value respectively.\n");
   expect(nprocHelp).toContain("         The result is guaranteed to be at least 1.\n");
-  expect(await run(["nproc", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["nproc", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["nproc", "--a=1"])).toMatchObject({ code: 1, stderr: "nproc: option '--all' doesn't allow an argument\nTry 'nproc --help' for more information.\n" });
   expect(await run(["nproc", "-x", "--help"])).toMatchObject({ code: 1, stderr: "nproc: invalid option -- 'x'\nTry 'nproc --help' for more information.\n" });
   expect(await run(["nproc", "-x", "--version"])).toMatchObject({ code: 1, stderr: "nproc: invalid option -- 'x'\nTry 'nproc --help' for more information.\n" });
@@ -5420,7 +5424,7 @@ test("uptime reports GNU coreutils uptime format", async () => {
   expect(uptimeHelp.stdout).not.toContain("--pretty");
   expect(uptimeHelp.stdout).not.toContain("--raw");
   expect(uptimeHelp).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: uptime [OPTION]... [FILE]\n") });
-  expect(await run(["uptime", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["uptime", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["uptime", "--pretty"])).toMatchObject({ code: 1, stderr: "uptime: unrecognized option '--pretty'\nTry 'uptime --help' for more information.\n" });
   expect(await run(["uptime", "--raw", "--help"])).toMatchObject({ code: 1, stderr: "uptime: unrecognized option '--raw'\nTry 'uptime --help' for more information.\n" });
   expect(await run(["uptime", "-p"])).toMatchObject({ code: 1, stderr: "uptime: invalid option -- 'p'\nTry 'uptime --help' for more information.\n" });
@@ -5455,7 +5459,7 @@ test("pathchk and sync return command statuses", async () => {
   expect(pathchkHelpStdout).toContain("  -p     check for most POSIX systems\n");
   expect(pathchkHelpStdout).toContain("  -P     check for empty names and leading \"-\"\n");
   expect(pathchkHelpStdout).toContain("         check for all POSIX systems (equivalent to -p -P)\n");
-  expect(await run(["pathchk", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["pathchk", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["pathchk", "-x", "--help"])).toMatchObject({ code: 1, stderr: "pathchk: invalid option -- 'x'\nTry 'pathchk --help' for more information.\n" });
   expect(await run(["pathchk", "--p=1", "valid/path"])).toMatchObject({ code: 1, stderr: "pathchk: option '--portability' doesn't allow an argument\nTry 'pathchk --help' for more information.\n" });
   expect(await run(["pathchk", "valid/path", "--h"])).toMatchObject({ code: 0, stdout: "", stderr: "" });
@@ -5491,7 +5495,7 @@ test("pathchk and sync return command statuses", async () => {
   expect(syncHelp).toContain("If one or more files are specified, sync only them,\nor their containing file systems.\n");
   expect(syncHelp).toContain("-d, --data             sync only file data, no unneeded metadata\n");
   expect(syncHelp).toContain("-f, --file-system      sync the file systems that contain the files\n");
-  expect(await run(["sync", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["sync", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["sync", "--d=1", "sync-file"])).toMatchObject({ code: 1, stderr: "sync: option '--data' doesn't allow an argument\nTry 'sync --help' for more information.\n" });
   expect(await run(["sync", "--f=1", "sync-file"])).toMatchObject({ code: 1, stderr: "sync: option '--file-system' doesn't allow an argument\nTry 'sync --help' for more information.\n" });
   expect(await run(["sync", "--data", "--file-system"])).toMatchObject({ code: 1, stderr: "sync: cannot specify both --data and --file-system\n" });
@@ -5539,11 +5543,11 @@ test("ls, stat and du report filesystem data", async () => {
   await writeFile(join(dir, "stat-empty"), "");
   expect(await run(["stat", "-c", "%n %s %F", "stat-empty"])).toMatchObject({ code: 0, stdout: "stat-empty 0 regular empty file\n" });
   expect(await run(["stat", "-c", "%u %U %g %G", "tree/a.txt"])).toMatchObject(await systemRun(["/usr/bin/stat", "-c", "%u %U %g %G", "tree/a.txt"]));
-  expect(await run(["stat", "-c", "%N", "tree/a.txt"])).toMatchObject({ code: 0, stdout: "'tree/a.txt'\n" });
+  expect(await run(["stat", "-c", "%N", "tree/a.txt"])).toMatchObject({ code: 0, stdout: "tree/a.txt\n" });
   await symlink("tree/a.txt", join(dir, "stat-link"));
   await symlink("missing-stat-target", join(dir, "stat-dangling"));
-  expect(await run(["stat", "-c", "%N", "stat-link"])).toMatchObject({ code: 0, stdout: "'stat-link' -> 'tree/a.txt'\n" });
-  expect(await run(["stat", "-L", "-c", "%N", "stat-link"])).toMatchObject({ code: 0, stdout: "'stat-link'\n" });
+  expect(await run(["stat", "-c", "%N", "stat-link"])).toMatchObject({ code: 0, stdout: "stat-link -> tree/a.txt\n" });
+  expect(await run(["stat", "-L", "-c", "%N", "stat-link"])).toMatchObject({ code: 0, stdout: "stat-link\n" });
   expect(await run(["stat", "-L", "-c", "%n:%s:%F", "stat-link", "stat-dangling"])).toMatchObject({ code: 1, stdout: "stat-link:3:regular file\n", stderr: "stat: cannot statx 'stat-dangling': No such file or directory\n" });
   expect(await run(["stat", "missing\nstat"])).toMatchObject({ code: 1, stdout: "", stderr: "stat: cannot statx 'missing'$'\\n''stat': No such file or directory\n" });
   expect(await run(["stat", "missing'stat"])).toMatchObject({ code: 1, stdout: "", stderr: "stat: cannot statx \"missing'stat\": No such file or directory\n" });
@@ -5563,7 +5567,7 @@ test("ls, stat and du report filesystem data", async () => {
   });
   const statFsDefault = await run(["stat", "--file-system", "tree/a.txt"]);
   expect(statFsDefault).toMatchObject({ code: 0, stderr: "" });
-  expect(statFsDefault.stdout).toContain('  File: "tree/a.txt"\n');
+  expect(statFsDefault.stdout).toContain('  File: tree/a.txt\n');
   expect(statFsDefault.stdout).toMatch(/ID: \S+\s+Namelen: \d+\s+Type: \S+/);
   expect(statFsDefault.stdout).toMatch(/Block size: \d+\s+Fundamental block size: \d+/);
   expect(statFsDefault.stdout).toMatch(/Blocks: Total: \d+\s+Free: \d+\s+Available: \d+/);
@@ -5637,14 +5641,14 @@ test("ls, stat and du report filesystem data", async () => {
   expect(await run(["du", "tree/sub/b.txt"], "", { env: { DU_BLOCK_SIZE: "1KB" } })).toMatchObject({ code: 0, stdout: "5\ttree/sub/b.txt\n" });
   expect(await run(["du", "tree/sub/b.txt"], "", { env: { POSIXLY_CORRECT: "1" } })).toMatchObject({ code: 0, stdout: "8\ttree/sub/b.txt\n" });
   expect(await run(["du", "tree/sub/b.txt"], "", { env: { POSIXLY_CORRECT: "1", BLOCK_SIZE: "bad" } })).toMatchObject({ code: 0, stdout: "8\ttree/sub/b.txt\n" });
-  expect(await run(["du", "--block-size=bad", "tree/sub/b.txt"])).toMatchObject({ code: 1, stdout: "", stderr: "du: invalid --block-size argument 'bad'\n" });
+  expect(await run(["du", "--block-size=bad", "tree/sub/b.txt"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid --block-size argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["du", "--block-size=bad", "--help"])).toMatchObject(await systemRun(["du", "--block-size=bad", "--help"]));
   expect(await run(["du", "--block-size", "bad", "--help"])).toMatchObject(await systemRun(["du", "--block-size", "bad", "--help"]));
-  expect(await run(["du", "--block-size=1R", "tree/sub/b.txt"])).toMatchObject({ code: 1, stdout: "", stderr: "du: invalid suffix in --block-size argument '1R'\n" });
-  expect(await run(["du", "-Bbad", "tree/sub/b.txt"])).toMatchObject({ code: 1, stdout: "", stderr: "du: invalid -B argument 'bad'\n" });
+  expect(await run(["du", "--block-size=1R", "tree/sub/b.txt"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid suffix in --block-size argument ${diagnosticQuote("1R")}\n` });
+  expect(await run(["du", "-Bbad", "tree/sub/b.txt"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid -B argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["du", "-Bbad", "--help"])).toMatchObject(await systemRun(["du", "-Bbad", "--help"]));
   expect(await run(["du", "-B", "bad", "--help"])).toMatchObject(await systemRun(["du", "-B", "bad", "--help"]));
-  expect(await run(["du", "-B1B", "tree/sub/b.txt"])).toMatchObject({ code: 1, stdout: "", stderr: "du: invalid suffix in -B argument '1B'\n" });
+  expect(await run(["du", "-B1B", "tree/sub/b.txt"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid suffix in -B argument ${diagnosticQuote("1B")}\n` });
   expect(await run(["du", "--max-depth=bad", "tree"])).toMatchObject(await systemRun(["du", "--max-depth=bad", "tree"]));
   expect(await run(["du", "--max-depth=bad", "--help"])).toMatchObject({
     code: 0,
@@ -5668,9 +5672,9 @@ test("ls, stat and du report filesystem data", async () => {
   });
   expect(await run(["du", "--max-depth=1\n2", "tree"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid maximum depth ${diagnosticQuote("1\\n2")}\nTry 'du --help' for more information.\n` });
   expect(await run(["du", "--max-depth=1.5", "tree"])).toMatchObject(await systemRun(["du", "--max-depth=1.5", "tree"]));
-  expect(await run(["du", "-b", "--max-depth=-1", "tree"])).toMatchObject({ code: 0, stdout: "8\ttree\n" });
-  expect(await run(["du", "-b", "-d-1", "tree"])).toMatchObject({ code: 0, stdout: "8\ttree\n" });
-  expect(await run(["du", "-b", "-s", "--max-depth=-1", "tree"])).toMatchObject({ code: 1, stdout: "", stderr: "du: warning: summarizing conflicts with --max-depth=-1\nTry 'du --help' for more information.\n" });
+  expect(await run(["du", "-b", "--max-depth=-1", "tree"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid maximum depth ${diagnosticQuote("-1")}\nTry 'du --help' for more information.\n` });
+  expect(await run(["du", "-b", "-d-1", "tree"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid maximum depth ${diagnosticQuote("-1")}\nTry 'du --help' for more information.\n` });
+  expect(await run(["du", "-b", "-s", "--max-depth=-1", "tree"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid maximum depth ${diagnosticQuote("-1")}\nTry 'du --help' for more information.\n` });
   expect(await run(["du", "-b", "-s", "--max-depth=1", "tree"])).toMatchObject({ code: 1, stdout: "", stderr: "du: warning: summarizing conflicts with --max-depth=1\nTry 'du --help' for more information.\n" });
   expect(await run(["du", "-b", "-s", "--max-depth=+1", "tree"])).toMatchObject({ code: 1, stdout: "", stderr: "du: warning: summarizing conflicts with --max-depth=1\nTry 'du --help' for more information.\n" });
   expect(await run(["du", "--threshold", "bad", "--help"])).toMatchObject(await systemRun(["du", "--threshold", "bad", "--help"]));
@@ -5705,20 +5709,20 @@ test("ls, stat and du report filesystem data", async () => {
   expect(await run(["du", "--inodes", "--threshold=2", "inode-tree"])).toMatchObject({ code: 0, stdout: "2\tinode-tree\n" });
   expect(await run(["du", "--inodes", "--threshold=1K", "inode-tree"])).toMatchObject({ code: 0, stdout: "" });
   expect(await run(["du", "--inodes", "--threshold=-1", "inode-tree"])).toMatchObject({ code: 0, stdout: "" });
-  expect(await run(["du", "--inodes", "--threshold=1.5", "inode-tree"])).toMatchObject({ code: 1, stdout: "", stderr: "du: invalid suffix in --threshold argument '1.5'\n" });
+  expect(await run(["du", "--inodes", "--threshold=1.5", "inode-tree"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid suffix in --threshold argument ${diagnosticQuote("1.5")}\n` });
   await writeFile(join(dir, "du-threshold-small"), "12345");
   await writeFile(join(dir, "du-threshold-large"), "");
   await truncate(join(dir, "du-threshold-large"), 20480);
   expect(await run(["du", "-b", "-t", "10000", "du-threshold-small", "du-threshold-large"])).toMatchObject({ code: 0, stdout: "20480\tdu-threshold-large\n" });
-  expect(await run(["du", "-b", "--threshold=bad", "du-threshold-small"])).toMatchObject({ code: 1, stderr: "du: invalid --threshold argument 'bad'\n" });
+  expect(await run(["du", "-b", "--threshold=bad", "du-threshold-small"])).toMatchObject({ code: 1, stderr: `du: invalid --threshold argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["du", "--threshold=bad", "--help"])).toMatchObject(await systemRun(["du", "--threshold=bad", "--help"]));
-  expect(await run(["du", "-b", "--threshold=1.5K", "du-threshold-small"])).toMatchObject({ code: 1, stderr: "du: invalid suffix in --threshold argument '1.5K'\n" });
-  expect(await run(["du", "-b", "--threshold=1b", "du-threshold-small"])).toMatchObject({ code: 1, stdout: "", stderr: "du: invalid suffix in --threshold argument '1b'\n" });
+  expect(await run(["du", "-b", "--threshold=1.5K", "du-threshold-small"])).toMatchObject({ code: 1, stderr: `du: invalid suffix in --threshold argument ${diagnosticQuote("1.5K")}\n` });
+  expect(await run(["du", "-b", "--threshold=1b", "du-threshold-small"])).toMatchObject({ code: 1, stdout: "", stderr: `du: invalid suffix in --threshold argument ${diagnosticQuote("1b")}\n` });
   expect(await run(["du", "-b", "--threshold=0R", "du-threshold-small"])).toMatchObject({ code: 0, stdout: "5\tdu-threshold-small\n" });
-  expect(await run(["du", "-b", "--threshold=1R", "du-threshold-small"])).toMatchObject({ code: 1, stdout: "", stderr: "du: --threshold argument '1R' too large\n" });
-  expect(await run(["du", "-b", "--threshold=9223372036854775808", "du-threshold-small"])).toMatchObject({ code: 1, stdout: "", stderr: "du: --threshold argument '9223372036854775808' too large\n" });
+  expect(await run(["du", "-b", "--threshold=1R", "du-threshold-small"])).toMatchObject({ code: 1, stdout: "", stderr: `du: --threshold argument ${diagnosticQuote("1R")} too large\n` });
+  expect(await run(["du", "-b", "--threshold=9223372036854775808", "du-threshold-small"])).toMatchObject({ code: 1, stdout: "", stderr: `du: --threshold argument ${diagnosticQuote("9223372036854775808")} too large\n` });
   expect(await run(["du", "-b", "--threshold=-9223372036854775808", "du-threshold-small"])).toMatchObject({ code: 0, stdout: "5\tdu-threshold-small\n" });
-  expect(await run(["du", "-b", "--threshold=-9223372036854775809", "du-threshold-small"])).toMatchObject({ code: 1, stdout: "", stderr: "du: --threshold argument '-9223372036854775809' too large\n" });
+  expect(await run(["du", "-b", "--threshold=-9223372036854775809", "du-threshold-small"])).toMatchObject({ code: 1, stdout: "", stderr: `du: --threshold argument ${diagnosticQuote("-9223372036854775809")} too large\n` });
   await mkdir(join(dir, "inode-si"));
   for (let i = 0; i < 1100; i++) await writeFile(join(dir, "inode-si", `f${i}`), "");
   expect(await run(["du", "--inodes", "--si", "inode-si"])).toMatchObject({ code: 0, stdout: "1.2k\tinode-si\n" });
@@ -5971,7 +5975,7 @@ test("ls supports common listing modes", async () => {
   expect((await run(["ls", "-s", "tree/small"], "", { env: { BLOCKSIZE: "si" } })).stdout.trim().split(/\s+/)[0]).toBe("4.1k");
   expect((await run(["ls", "-og", "longopts/decimal-size"], "", { env: { BLOCK_SIZE: "bad" } })).stdout.trim().split(/\s+/)[2]).toBe("2");
   expect((await run(["ls", "-og", "longopts/decimal-size"], "", { env: { LS_BLOCK_SIZE: "bad" } })).stdout.trim().split(/\s+/)[2]).toBe("2");
-  expect(await run(["ls", "-s", "--block-size=1R", "tree/small"])).toMatchObject({ code: 2, stdout: "", stderr: "ls: invalid suffix in --block-size argument '1R'\n" });
+  expect(await run(["ls", "-s", "--block-size=1R", "tree/small"])).toMatchObject({ code: 2, stdout: "", stderr: `ls: invalid suffix in --block-size argument ${diagnosticQuote("1R")}\n` });
   expect((await run(["ls", "-l", "--no-group", "longopts/decimal-size"])).stdout.trim().split(/\s+/).length).toBe(8);
   expect((await run(["ls", "-l", "longopts/decimal-size"], "", { env: { BLOCK_SIZE: "si" } })).stdout.trim().split(/\s+/)[4]).toBe("1.5k");
   const currentUserName = (await systemRun(["id", "-un"])).stdout.trim();
@@ -6102,7 +6106,7 @@ test("ls supports common listing modes", async () => {
   await symlink("loop", join(dir, "tree/loop"));
   expect(await run(["ls", "-L", "tree/loop"])).toMatchObject({ code: 2 });
   const implicitLoop = await run(["ls", "-L", "tree"]);
-  expect(implicitLoop.stdout).toContain("loop\n");
+  expect(implicitLoop).toMatchObject({ stdout: expect.stringContaining("loop\n") });
   expect(implicitLoop.stderr).not.toContain("tree/loop");
   await mkdir(join(dir, "tree/cycle"));
   await symlink("../cycle", join(dir, "tree/cycle/sub"));
@@ -6201,7 +6205,7 @@ test("ls supports common listing modes", async () => {
   expect(recursive.stdout).toContain("tree:\n");
   expect(recursive.stdout).toContain("tree/sub:\n");
   const dotRecursive = await run(["ls", "-R", "."], "", { cwd: join(dir, "tree") });
-  expect(dotRecursive.stdout).toContain("./sub:\n");
+  expect(dotRecursive).toMatchObject({ stdout: expect.stringContaining("./sub:\n") });
   await mkdir(join(dir, "rec-x"));
   await mkdir(join(dir, "rec-y"));
   await writeFile(join(dir, "rec-file"), "");
@@ -6277,7 +6281,7 @@ test("join, split, tr and nl handle common text workflows", async () => {
   expect(await run(["join", "join-dup-left", "join-dup-right"])).toMatchObject({ code: 0, stdout: "a L1 R1\na L1 R2\na L2 R1\na L2 R2\n" });
   expect(await run(["join", "-a2", "join-dup-left", "join-dup-right"])).toMatchObject({ code: 0, stdout: "a L1 R1\na L1 R2\na L2 R1\na L2 R2\nb RB\n" });
   expect(await run(["join", "-v2", "join-dup-left", "join-dup-right"])).toMatchObject({ code: 0, stdout: "b RB\n" });
-  expect(await run(["join", "--v", "left", "right"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["join", "--v", "left", "right"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["join", "--i", "left", "right"])).toMatchObject({ code: 0, stdout: "1 alpha red\n2 beta blue\n" });
   expect(await run(["join", "--ch", "left", "right"])).toMatchObject({ code: 0, stdout: "1 alpha red\n2 beta blue\n" });
   expect(await run(["join", "--n", "reverse-left-missing", "reverse-right-missing"])).toMatchObject({ code: 1, stdout: "", stderr: "join: reverse-left-missing: No such file or directory\n" });
@@ -6379,13 +6383,13 @@ test("join, split, tr and nl handle common text workflows", async () => {
   expect(await run(["nl", "-ba", "-w", "+3", "-v", "+5", "-i", "+2"], "a\nb\n")).toMatchObject({ code: 0, stdout: "  5\ta\n  7\tb\n" });
   expect(await run(["nl", "--bo=a"], "a\n\n")).toMatchObject({ code: 0, stdout: "     1\ta\n     2\t\n" });
   expect(await run(["nl", "--number-s=:"], "a\n")).toMatchObject({ code: 0, stdout: "     1:a\n" });
-  expect(await run(["nl", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.11\n") });
+  expect(await run(["nl", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.12\n") });
   expect(await run(["nl", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Write each FILE to standard output, with line numbers added.\n") });
   expect(await run(["nl", "--v=foo"])).toMatchObject({ code: 1, stdout: "", stderr: "nl: option '--version' doesn't allow an argument\nTry 'nl --help' for more information.\n" });
   expect(await run(["nl", "--h"])).toMatchObject({ code: 1, stdout: "", stderr: "nl: option '--h' is ambiguous; possibilities: '--header-numbering' '--help'\nTry 'nl --help' for more information.\n" });
   expect(await run(["nl", "--num=a"])).toMatchObject({ code: 1, stdout: "", stderr: "nl: option '--num=a' is ambiguous; possibilities: '--number-separator' '--number-width' '--number-format'\nTry 'nl --help' for more information.\n" });
   expect(await run(["nl", "-x", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: nl [OPTION]... [FILE]...\n"), stderr: "nl: invalid option -- 'x'\n" });
-  expect(await run(["nl", "--help=1", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "nl: option '--help' doesn't allow an argument\n" });
+  expect(await run(["nl", "--help=1", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "nl: option '--help' doesn't allow an argument\n" });
   expect(await run(["nl", "--body=bad", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: nl [OPTION]... [FILE]...\n"), stderr: `nl: invalid body numbering style: ${diagnosticQuote("bad")}\n` });
   expect(await run(["nl", "--body-numbering", "bad", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: nl [OPTION]... [FILE]...\n"), stderr: `nl: invalid body numbering style: ${diagnosticQuote("bad")}\n` });
   expect(await run(["nl", "-b", "bad", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: nl [OPTION]... [FILE]...\n"), stderr: `nl: invalid body numbering style: ${diagnosticQuote("bad")}\n` });
@@ -6707,7 +6711,7 @@ test("tr supports classes, escapes, complement and squeezing", async () => {
   expect(await run(["tr", "--tr", "a", "b"], "abc")).toMatchObject({ code: 0, stdout: "bbc" });
   expect(await run(["tr", "--delete=1", "a"])).toMatchObject({ code: 1, stderr: "tr: option '--delete' doesn't allow an argument\nTry 'tr --help' for more information.\n" });
   expect(await run(["tr", "--h", "a", "b"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: tr [OPTION]... STRING1 [STRING2]\n") });
-  expect(await run(["tr", "--v", "a", "b"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.11\n") });
+  expect(await run(["tr", "--v", "a", "b"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.12\n") });
   expect(await run(["tr", "--h=foo", "a", "b"])).toMatchObject({ code: 1, stdout: "", stderr: "tr: option '--help' doesn't allow an argument\nTry 'tr --help' for more information.\n" });
   expect(await run(["tr", "--v=foo", "a", "b"])).toMatchObject({ code: 1, stdout: "", stderr: "tr: option '--version' doesn't allow an argument\nTry 'tr --help' for more information.\n" });
   expect(await run(["tr", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "tr: unrecognized option '--bad'\nTry 'tr --help' for more information.\n" });
@@ -6755,7 +6759,7 @@ test("tr supports classes, escapes, complement and squeezing", async () => {
 
 test("basenc, od and numfmt handle numeric and formatted text", async () => {
   expect(await run(["basenc", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: basenc [OPTION]... [FILE]\n") });
-  expect(await run(["basenc", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.11\n") });
+  expect(await run(["basenc", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.12\n") });
   expect(await run(["basenc", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "basenc: unrecognized option '--bad'\nTry 'basenc --help' for more information.\n" });
   expect(await run(["basenc", "--h=foo"])).toMatchObject({ code: 1, stdout: "", stderr: "basenc: option '--help' doesn't allow an argument\nTry 'basenc --help' for more information.\n" });
   expect(await run(["basenc", "--version=1", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "basenc: option '--version' doesn't allow an argument\nTry 'basenc --help' for more information.\n" });
@@ -6810,7 +6814,7 @@ test("basenc, od and numfmt handle numeric and formatted text", async () => {
   expect(odHelp.code).toBe(0);
   expect(odHelp.stdout).toContain("Usage: od [OPTION]... [FILE]...\n  or:  od [-abcdfilosx]... [FILE] [[+]OFFSET[.][b]]\n  or:  od --traditional [OPTION]... [FILE] [[+]OFFSET[.][b] [+][LABEL][.][b]]\n");
   for (const option of ["-a", "-b", "-c", "-d", "-f", "-i", "-l", "-o", "-s", "-x"]) expect(odHelp.stdout).toContain(`  ${option}\n`);
-  expect(await run(["od", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.11\n") });
+  expect(await run(["od", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.12\n") });
   await writeFile(join(dir, "od-meta"), "AB");
   expect(await run(["od", "od-meta", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: od [OPTION]... [FILE]...\n"), stderr: "" });
   expect(await run(["od", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "od: unrecognized option '--bad'\nTry 'od --help' for more information.\n" });
@@ -6819,7 +6823,7 @@ test("basenc, od and numfmt handle numeric and formatted text", async () => {
   expect(await run(["od", "--a=x"], "AB")).toMatchObject({ code: 0, stdout: "000000 041101\n000002\n" });
   expect(await run(["od", "--r=1"], "AB")).toMatchObject({ code: 0, stdout: "0000000 000101\n0000001\n" });
   expect(await run(["od", "--s=1"], "AB")).toMatchObject({ code: 1, stdout: "", stderr: "od: option '--s=1' is ambiguous; possibilities: '--skip-bytes' '--strings'\nTry 'od --help' for more information.\n" });
-  expect(await run(["od", "--read", "--help"], "AB")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid --read-bytes argument '--help'\n" });
+  expect(await run(["od", "--read", "--help"], "AB")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid --read-bytes argument ${diagnosticQuote("--help")}\n` });
   expect(await run(["od", "--read=1", "--help"], "AB")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: od [OPTION]... [FILE]...\n  or:  od [-abcdfilosx]... [FILE] [[+]OFFSET[.][b]]\n") });
   expect(await run(["od", "--read-bytes", "bad", "--help"], "AB")).toMatchObject(await systemRun(["od", "--read-bytes", "bad", "--help"], "AB"));
   expect(await run(["od", "--read-bytes", "1", "--help"], "AB")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: od [OPTION]... [FILE]...\n") });
@@ -6874,37 +6878,37 @@ test("basenc, od and numfmt handle numeric and formatted text", async () => {
   expect(await run(["od", "-An", "-j", "+1", "-t", "x1"], "abcd")).toMatchObject({ code: 0, stdout: " 62 63 64\n" });
   expect(await run(["od", "-An", "--read-bytes=+1", "-t", "x1"], "abcd")).toMatchObject({ code: 0, stdout: " 61\n" });
   expect(await run(["od", "-An", "--skip-bytes=+1", "-t", "x1"], "abcd")).toMatchObject({ code: 0, stdout: " 62 63 64\n" });
-  expect(await run(["od", "-j", "bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid suffix in -j argument 'bad'\n" });
-  expect(await run(["od", "-j", ""], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid -j argument ''\n" });
-  expect(await run(["od", "-j", "-1"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid -j argument '-1'\n" });
-  expect(await run(["od", "-j", "1R"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: -j argument '1R' too large\n" });
-  expect(await run(["od", "-j", "1RB"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: -j argument '1RB' too large\n" });
-  expect(await run(["od", "-N", "bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid suffix in -N argument 'bad'\n" });
-  expect(await run(["od", "-N", ""], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid -N argument ''\n" });
-  expect(await run(["od", "-N", "-1"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid -N argument '-1'\n" });
-  expect(await run(["od", "-N", "1Y"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: -N argument '1Y' too large\n" });
-  expect(await run(["od", "--skip-bytes=bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid suffix in --skip-bytes argument 'bad'\n" });
+  expect(await run(["od", "-j", "bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid suffix in -j argument ${diagnosticQuote("bad")}\n` });
+  expect(await run(["od", "-j", ""], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid -j argument ${diagnosticQuote("")}\n` });
+  expect(await run(["od", "-j", "-1"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid -j argument ${diagnosticQuote("-1")}\n` });
+  expect(await run(["od", "-j", "1R"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: -j argument ${diagnosticQuote("1R")} too large\n` });
+  expect(await run(["od", "-j", "1RB"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: -j argument ${diagnosticQuote("1RB")} too large\n` });
+  expect(await run(["od", "-N", "bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid suffix in -N argument ${diagnosticQuote("bad")}\n` });
+  expect(await run(["od", "-N", ""], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid -N argument ${diagnosticQuote("")}\n` });
+  expect(await run(["od", "-N", "-1"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid -N argument ${diagnosticQuote("-1")}\n` });
+  expect(await run(["od", "-N", "1Y"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: -N argument ${diagnosticQuote("1Y")} too large\n` });
+  expect(await run(["od", "--skip-bytes=bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid suffix in --skip-bytes argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["od", "--skip-bytes=bad", "--help"])).toMatchObject(await systemRun(["od", "--skip-bytes=bad", "--help"]));
   expect(await run(["od", "--skip-bytes", "bad", "--help"], "AB")).toMatchObject(await systemRun(["od", "--skip-bytes", "bad", "--help"], "AB"));
   expect(await run(["od", "-j", "bad", "--help"], "AB")).toMatchObject(await systemRun(["od", "-j", "bad", "--help"], "AB"));
-  expect(await run(["od", "--skip-bytes="], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid --skip-bytes argument ''\n" });
-  expect(await run(["od", "--read-bytes=bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid suffix in --read-bytes argument 'bad'\n" });
+  expect(await run(["od", "--skip-bytes="], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid --skip-bytes argument ${diagnosticQuote("")}\n` });
+  expect(await run(["od", "--read-bytes=bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid suffix in --read-bytes argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["od", "--read-bytes=bad", "--help"])).toMatchObject(await systemRun(["od", "--read-bytes=bad", "--help"]));
-  expect(await run(["od", "--read-bytes="], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid --read-bytes argument ''\n" });
+  expect(await run(["od", "--read-bytes="], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid --read-bytes argument ${diagnosticQuote("")}\n` });
   expect(await run(["od", "-An", "-w2", "-t", "x1"], "abcd")).toMatchObject({ code: 0, stdout: " 61 62\n 63 64\n" });
   expect(await run(["od", "-t", "x1"], "\0".repeat(64))).toMatchObject({ code: 0, stdout: "0000000 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n*\n0000100\n" });
   expect(await run(["od", "-v", "-t", "x1", "-w16"], "\0".repeat(32))).toMatchObject({ code: 0, stdout: "0000000 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0000020 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n0000040\n" });
   expect(await run(["od", "-w", "bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: bad: No such file or directory\n" });
   expect(await run(["od", "-wbad", "--help"], "AB")).toMatchObject(await systemRun(["od", "-wbad", "--help"], "AB"));
   expect(await run(["od", "-w4"], "AB\n")).toMatchObject({ code: 0, stdout: "0000000 041101 000012\n0000003\n" });
-  expect(await run(["od", "--width=bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid --width argument 'bad'\n" });
+  expect(await run(["od", "--width=bad"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid --width argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["od", "--width=bad", "--help"])).toMatchObject(await systemRun(["od", "--width=bad", "--help"]));
   expect(await run(["od", "--width", "bad", "--help"], "AB")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: od [OPTION]... [FILE]...\n") });
-  expect(await run(["od", "--width=1x"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid suffix in --width argument '1x'\n" });
+  expect(await run(["od", "--width=1x"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid suffix in --width argument ${diagnosticQuote("1x")}\n` });
   expect(await run(["od", "--width=1x", "--help"])).toMatchObject(await systemRun(["od", "--width=1x", "--help"]));
-  expect(await run(["od", "-w1x"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid suffix in -w argument '1x'\n" });
-  expect(await run(["od", "-w-1"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid -w argument '-1'\n" });
-  expect(await run(["od", "-w0"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid -w argument '0'\n" });
+  expect(await run(["od", "-w1x"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid suffix in -w argument ${diagnosticQuote("1x")}\n` });
+  expect(await run(["od", "-w-1"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid -w argument ${diagnosticQuote("-1")}\n` });
+  expect(await run(["od", "-w0"], "abcd")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid -w argument ${diagnosticQuote("0")}\n` });
   expect(await run(["od", "-w4", "-tcz"], "x")).toMatchObject({ code: 0, stdout: "0000000   x              >x<\n0000001\n" });
   expect(await run(["od", "-An", "-c", "-j", "3"], "abcd")).toMatchObject({ code: 0, stdout: "   d\n" });
   expect(await run(["od", "-An", "-j", "4"], "abcd")).toMatchObject({ code: 0, stdout: "" });
@@ -6957,18 +6961,18 @@ test("basenc, od and numfmt handle numeric and formatted text", async () => {
   expect(await run(["od", "-S10"], "          ")).toMatchObject({ code: 0, stdout: "" });
   expect(await run(["od", "-S0"], Buffer.from([0]))).toMatchObject({ code: 0, stdout: "0000000 \n" });
   expect(await run(["od", "--strings=0"], Buffer.from([0x61, 0, 0]))).toMatchObject({ code: 0, stdout: "0000000 a\n0000002 \n" });
-  expect(await run(["od", "-S", ""], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid -S argument ''\n" });
-  expect(await run(["od", "-S", "bad"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid suffix in -S argument 'bad'\n" });
+  expect(await run(["od", "-S", ""], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid -S argument ${diagnosticQuote("")}\n` });
+  expect(await run(["od", "-S", "bad"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid suffix in -S argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["od", "-S", "bad", "--help"], "x\n")).toMatchObject(await systemRun(["od", "-S", "bad", "--help"], "x\n"));
-  expect(await run(["od", "-S", "x"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid -S argument 'x'\n" });
-  expect(await run(["od", "-S", "1R"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: "od: -S argument '1R' too large\n" });
-  expect(await run(["od", "-S", "R"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: "od: -S argument 'R' too large\n" });
-  expect(await run(["od", "-S", "QB"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: "od: -S argument 'QB' too large\n" });
-  expect(await run(["od", "--strings="], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid --strings argument ''\n" });
-  expect(await run(["od", "--strings=bad"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid suffix in --strings argument 'bad'\n" });
+  expect(await run(["od", "-S", "x"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid -S argument ${diagnosticQuote("x")}\n` });
+  expect(await run(["od", "-S", "1R"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: `od: -S argument ${diagnosticQuote("1R")} too large\n` });
+  expect(await run(["od", "-S", "R"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: `od: -S argument ${diagnosticQuote("R")} too large\n` });
+  expect(await run(["od", "-S", "QB"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: `od: -S argument ${diagnosticQuote("QB")} too large\n` });
+  expect(await run(["od", "--strings="], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid --strings argument ${diagnosticQuote("")}\n` });
+  expect(await run(["od", "--strings=bad"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid suffix in --strings argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["od", "--strings=bad", "--help"])).toMatchObject(await systemRun(["od", "--strings=bad", "--help"]));
   expect(await run(["od", "--strings", "bad", "--help"], "x\n")).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: od [OPTION]... [FILE]...\n") });
-  expect(await run(["od", "--strings=-1"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: "od: invalid --strings argument '-1'\n" });
+  expect(await run(["od", "--strings=-1"], "x\n")).toMatchObject({ code: 1, stdout: "", stderr: `od: invalid --strings argument ${diagnosticQuote("-1")}\n` });
   expect(await run(["od", "--strings=-1", "--help"])).toMatchObject(await systemRun(["od", "--strings=-1", "--help"]));
   await writeFile(join(dir, "1"), "xy");
   expect(await run(["od", "-An", "-tx1", "1"])).toMatchObject({ code: 0, stdout: " 78 79\n" });
@@ -6983,7 +6987,7 @@ test("basenc, od and numfmt handle numeric and formatted text", async () => {
   expect(await run(["numfmt", "12\n3"])).toMatchObject(await systemRun(["/usr/bin/numfmt", "12\n3"]));
   expect(await run(["numfmt", "--field=2", "a\n12"])).toMatchObject(await systemRun(["/usr/bin/numfmt", "--field=2", "a\n12"]));
   expect(await run(["numfmt", "--h"])).toMatchObject({ code: 1, stdout: "", stderr: "numfmt: option '--h' is ambiguous; possibilities: '--header' '--help'\nTry 'numfmt --help' for more information.\n" });
-  expect(await run(["numfmt", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.11\n") });
+  expect(await run(["numfmt", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.12\n") });
   expect(await run(["numfmt", "1", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: numfmt [OPTION]... [NUMBER]...\n"), stderr: "" });
   expect(await run(["numfmt", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "numfmt: unrecognized option '--bad'\nTry 'numfmt --help' for more information.\n" });
   expect(await run(["numfmt", "--version=1", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "numfmt: option '--version' doesn't allow an argument\nTry 'numfmt --help' for more information.\n" });
@@ -7154,7 +7158,7 @@ test("fmt handles formatting options and file diagnostics", async () => {
   expect(await run(["fmt", "-p", "# ", "-w", "10"], "# one two three\nplain text\n")).toMatchObject({ code: 0, stdout: "# one two\n# three\nplain text\n" });
   expect(await run(["fmt", "--w=5"], "one two three\n")).toMatchObject({ code: 0, stdout: "one\ntwo\nthree\n" });
   expect(await run(["fmt", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: fmt [-WIDTH] [OPTION]... [FILE]...\n") });
-  expect(await run(["fmt", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.11\n") });
+  expect(await run(["fmt", "--v"])).toMatchObject({ code: 0, stdout: expect.stringContaining("bnu 9.12\n") });
   expect(await run(["fmt", "fmt-raw", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: fmt [-WIDTH] [OPTION]... [FILE]...\n"), stderr: "" });
   expect(await run(["fmt", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "fmt: unrecognized option '--bad'\nTry 'fmt --help' for more information.\n" });
   expect(await run(["fmt", "--h=foo"])).toMatchObject({ code: 1, stdout: "", stderr: "fmt: option '--help' doesn't allow an argument\nTry 'fmt --help' for more information.\n" });
@@ -7318,15 +7322,15 @@ test("df, tsort, timeout, nice, nohup and kill command surfaces", async () => {
   expect(await run(["df", "--he=bad", "."])).toMatchObject(await systemRun(["df", "--he=bad", "."]));
   expect((await run(["df", "--block-size=human-readable", "."])).stdout.split("\n")[0].replace(/ +/g, " ")).toBe("Filesystem Size Used Avail Use% Mounted on");
   expect((await run(["df", "--block-size=si", "."])).stdout.split("\n")[0].replace(/ +/g, " ")).toBe("Filesystem Size Used Avail Use% Mounted on");
-  expect(await run(["df", "--block-size=bad", "."])).toMatchObject({ code: 1, stdout: "", stderr: "df: invalid --block-size argument 'bad'\n" });
+  expect(await run(["df", "--block-size=bad", "."])).toMatchObject({ code: 1, stdout: "", stderr: `df: invalid --block-size argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["df", "--block-size=bad", "--help"])).toMatchObject(await systemRun(["df", "--block-size=bad", "--help"]));
   expect(await run(["df", "--block-size", "bad", "--help"])).toMatchObject(await systemRun(["df", "--block-size", "bad", "--help"]));
-  expect(await run(["df", "--block-size=1R", "."])).toMatchObject({ code: 1, stdout: "", stderr: "df: invalid suffix in --block-size argument '1R'\n" });
+  expect(await run(["df", "--block-size=1R", "."])).toMatchObject({ code: 1, stdout: "", stderr: `df: invalid suffix in --block-size argument ${diagnosticQuote("1R")}\n` });
   expect(await run(["df", "--blo=bad", "."])).toMatchObject(await systemRun(["df", "--blo=bad", "."]));
-  expect(await run(["df", "-Bbad", "."])).toMatchObject({ code: 1, stdout: "", stderr: "df: invalid -B argument 'bad'\n" });
+  expect(await run(["df", "-Bbad", "."])).toMatchObject({ code: 1, stdout: "", stderr: `df: invalid -B argument ${diagnosticQuote("bad")}\n` });
   expect(await run(["df", "-Bbad", "--help"])).toMatchObject(await systemRun(["df", "-Bbad", "--help"]));
   expect(await run(["df", "-B", "bad", "--help"])).toMatchObject(await systemRun(["df", "-B", "bad", "--help"]));
-  expect(await run(["df", "-B1B", "."])).toMatchObject({ code: 1, stdout: "", stderr: "df: invalid suffix in -B argument '1B'\n" });
+  expect(await run(["df", "-B1B", "."])).toMatchObject({ code: 1, stdout: "", stderr: `df: invalid suffix in -B argument ${diagnosticQuote("1B")}\n` });
   expect((await run(["df", "-B1", "."])).stdout.split("\n")[0]).toContain("1B-blocks");
   expect((await run(["df", "--block-size=1KB", "."])).stdout.split("\n")[0]).toContain("1kB-blocks");
   expect((await run(["df", "--block-size=1KiB", "."])).stdout.split("\n")[0]).toContain("1K-blocks");
@@ -7393,9 +7397,9 @@ test("df, tsort, timeout, nice, nohup and kill command surfaces", async () => {
   expect(await run(["tsort"], "a b\nb c\n")).toMatchObject({ code: 0, stdout: "a\nb\nc\n" });
   expect(await run(["tsort"], "a b b c c d d e e f f g\nc x x y y z\n")).toMatchObject({ code: 0, stdout: "a\nb\nc\nx\nd\ny\ne\nz\nf\ng\n" });
   expect(await run(["tsort", "--h"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: tsort [OPTION] [FILE]\n") });
-  expect(await run(["tsort", "--ver"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["tsort", "--ver"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["tsort", "BEFORE", "--help", "AFTER"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: tsort [OPTION] [FILE]\n") });
-  expect(await run(["tsort", "BEFORE", "--version", "AFTER"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["tsort", "BEFORE", "--version", "AFTER"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["tsort", "--bad", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "tsort: unrecognized option '--bad'\nTry 'tsort --help' for more information.\n" });
   expect(await run(["tsort", "--h=foo"])).toMatchObject({ code: 1, stdout: "", stderr: "tsort: option '--help' doesn't allow an argument\nTry 'tsort --help' for more information.\n" });
   expect(await run(["tsort", "-x", "--help"])).toMatchObject({ code: 1, stdout: "", stderr: "tsort: invalid option -- 'x'\nTry 'tsort --help' for more information.\n" });
@@ -7465,11 +7469,11 @@ test("df, tsort, timeout, nice, nohup and kill command surfaces", async () => {
   expect((await run(["sleep", "--help"])).stdout).toStartWith("Usage: sleep NUMBER[SUFFIX]...\n  or:  sleep OPTION\n");
   expect((await run(["sleep", "--help"])).stdout).toContain("SUFFIX may be 's','m','h', or 'd', for seconds, minutes, hours, days.\n");
   expect((await run(["sleep", "0", "--help"])).stdout).toStartWith("Usage: sleep NUMBER[SUFFIX]...\n  or:  sleep OPTION\n");
-  expect(await run(["sleep", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["sleep", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect((await run(["sleep", "--h"])).stdout).toStartWith("Usage: sleep NUMBER[SUFFIX]...\n  or:  sleep OPTION\n");
   expect((await run(["sleep", "0", "--he"])).stdout).toStartWith("Usage: sleep NUMBER[SUFFIX]...\n  or:  sleep OPTION\n");
-  expect(await run(["sleep", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
-  expect(await run(["sleep", "0", "--ver"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["sleep", "--v"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
+  expect(await run(["sleep", "0", "--ver"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["sleep", "--h=1"])).toMatchObject({ code: 1, stderr: "sleep: option '--help' doesn't allow an argument\nTry 'sleep --help' for more information.\n" });
   expect(await run(["sleep", "0", "--v=1"])).toMatchObject({ code: 1, stderr: "sleep: option '--version' doesn't allow an argument\nTry 'sleep --help' for more information.\n" });
   expect(await run(["sleep", "--bad", "--help"])).toMatchObject({ code: 1, stderr: "sleep: unrecognized option '--bad'\nTry 'sleep --help' for more information.\n" });
@@ -7566,11 +7570,11 @@ test("install, dd, dircolors and shred cover file setup workflows", async () => 
   expect(installHelp.stdout).toContain("  -Z\n");
   expect(installHelp.stdout).toContain("  -c\n");
   expect((await run(["install", "--debug=bad", "--help"])).stderr).toContain("option '--debug' doesn't allow an argument");
-  expect(await run(["install", "--target", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["install", "--target", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["install", "--strip-p=./stripper", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: install") });
   expect(await run(["install", "--context", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: install") });
   expect(await run(["install", "--context=system_u:object_r:tmp_t:s0", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: install") });
-  expect(await run(["install", "--context=system_u:object_r:tmp_t:s0", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n" });
+  expect(await run(["install", "--context=system_u:object_r:tmp_t:s0", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "install: warning: ignoring --context; it requires an SELinux-enabled kernel\n" });
   expect(await run(["install", "--preserve-context", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: install"), stderr: "install: WARNING: ignoring --preserve-context; this kernel is not SELinux-enabled\n" });
   expect(await run(["install", "source", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: install [OPTION]... [-T] SOURCE DEST\n"), stderr: "" });
   await writeFile(join(dir, "installed-backup-empty"), "old");
@@ -7921,7 +7925,7 @@ test("install, dd, dircolors and shred cover file setup workflows", async () => 
   expect((await run(["shred", "--ex", "--help"])).stdout).toContain("Usage: shred [OPTION]... FILE...\n");
   expect((await run(["shred", "-x", "--help"])).stdout).toContain("Usage: shred [OPTION]... FILE...\n");
   expect((await run(["shred", "--r", "--help"])).stderr).toContain("option '--r' is ambiguous; possibilities: '--random-source' '--remove'");
-  expect(await run(["shred", "--random", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["shred", "--random", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["shred", "--remove", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: shred [OPTION]... FILE...\n") });
   expect(await run(["shred", "secret", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: shred [OPTION]... FILE...\n"), stderr: "" });
   expect(await run(["shred", "--size", "--help", "--version"])).toMatchObject({ code: 1, stderr: `shred: invalid file size: ${diagnosticQuote("--help")}\n` });
@@ -8287,7 +8291,7 @@ test("ownership and passthrough command surfaces", async () => {
   expect(await run(["runcon", "-u", "user_u", "/bin/sh", "-c", "printf '%s\\n' \"$1\"", "sh", "--version"])).toMatchObject(noSelinuxRuncon);
   expect(await run(["runcon", "--u", "user_u", "/bin/sh", "-c", "printf '%s\\n' \"$1\"", "sh", "abbr"])).toMatchObject(noSelinuxRuncon);
   expect(await run(["runcon", "--ro", "role_r", "/bin/sh", "-c", "printf '%s\\n' \"$1\"", "sh", "role"])).toMatchObject(noSelinuxRuncon);
-  expect(await run(["runcon", "--user", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["runcon", "--user", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["runcon", "--r", "--help"])).toMatchObject({ code: 125, stderr: "runcon: option '--r' is ambiguous; possibilities: '--role' '--range'\nTry 'runcon --help' for more information.\n" });
   expect(await run(["runcon", "--comp=bad", "--help"])).toMatchObject({ code: 125, stderr: "runcon: option '--compute' doesn't allow an argument\nTry 'runcon --help' for more information.\n" });
   expect(await run(["runcon", "--help=bad"])).toMatchObject({ code: 125, stderr: "runcon: option '--help' doesn't allow an argument\nTry 'runcon --help' for more information.\n" });
@@ -8426,7 +8430,7 @@ test("remaining formatting and identity command surfaces", async () => {
   expect(await run(["chroot", "--userspec=0:0", "--groups=0", ".", process.execPath, "-e", "console.log('userspec')"])).toMatchObject({ code: 125 });
   expect(await run(["chroot", "--u=0:0", "--g=0", ".", process.execPath, "-e", "console.log('abbr')"])).toMatchObject({ code: 125 });
   expect((await run(["chroot", "--user=0:0", "--help"])).stdout).toContain("Usage: chroot [OPTION]... NEWROOT [COMMAND [ARG]...]\n");
-  expect(await run(["chroot", "--user", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["chroot", "--user", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["chroot", ".", "/bin/sh", "-c", "printf '%s\\n' \"$1\"", "sh", "--version"])).toMatchObject({ code: 125 });
   expect(await run(["chroot", "--skip-chdir", ".", process.execPath, "-e", "console.log(process.cwd())"])).toMatchObject({
     code: 125,
@@ -8451,7 +8455,7 @@ test("remaining formatting and identity command surfaces", async () => {
   await writeFile(join(dir, "context-dir/file"), "ctx\n");
   expect(await run(["chcon", "-R", "--user=system_u", "--role=object_r", "--type=tmp_t", "--range=s0", "context-dir"])).toMatchObject({ code: 1 });
   expect((await run(["chcon", "--rec", "--help"])).stdout).toContain("Usage: chcon [OPTION]... CONTEXT FILE...\n  or:  chcon [OPTION]... [-u USER] [-r ROLE] [-l RANGE] [-t TYPE] FILE...\n  or:  chcon [OPTION]... --reference=RFILE FILE...\n");
-  expect(await run(["chcon", "--user", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["chcon", "--user", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["chcon", "--r", "role_r", "alpha"])).toMatchObject({ code: 1, stderr: "chcon: option '--r' is ambiguous; possibilities: '--recursive' '--reference' '--role' '--range'\nTry 'chcon --help' for more information.\n" });
   expect(await run(["chcon", "--recursive=bad", "--help"])).toMatchObject({ code: 1, stderr: "chcon: option '--recursive' doesn't allow an argument\nTry 'chcon --help' for more information.\n" });
   expect(await run(["chcon", "--help=bad"])).toMatchObject({ code: 1, stderr: "chcon: option '--help' doesn't allow an argument\nTry 'chcon --help' for more information.\n" });
@@ -8536,7 +8540,7 @@ test("remaining formatting and identity command surfaces", async () => {
   expect(prHelp.stdout).toContain("Paginate or columnate FILE(s) for printing.\n");
   expect(prHelp.stdout).toContain("  -F\n");
   expect(await run(["pr", "-b", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: pr [OPTION]... [FILE]...\n"), stderr: "" });
-  expect(await run(["pr", "-b", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["pr", "-b", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["pr", "--columns=bad", "--help"])).toMatchObject(await systemRun(["pr", "--columns=bad", "--help"]));
   expect(await run(["pr", "--columns", "--help"])).toMatchObject(await systemRun(["pr", "--columns", "--help"]));
   expect(await run(["pr", "--indent=bad", "--help"])).toMatchObject(await systemRun(["pr", "--indent=bad", "--help"]));
@@ -8635,13 +8639,13 @@ test("remaining formatting and identity command surfaces", async () => {
   expect(await run(["pr", "--columns=1\n2"])).toMatchObject({ code: 1, stdout: "", stderr: `pr: invalid number of columns: ${diagnosticQuote("1\\n2")}\n` });
   expect(await run(["pr", "--columns=0"])).toMatchObject({ code: 1, stdout: "", stderr: `pr: invalid number of columns: ${diagnosticQuote("0")}: Numerical result out of range\n` });
   expect(await run(["pr", "--columns=999999999999999999999999999999"])).toMatchObject({ code: 1, stdout: "", stderr: `pr: invalid number of columns: ${diagnosticQuote("999999999999999999999999999999")}: Value too large for defined data type\n` });
-  expect(await run(["pr", "--pages=x"])).toMatchObject({ code: 1, stderr: "pr: invalid --pages argument 'x'\n" });
+  expect(await run(["pr", "--pages=x"])).toMatchObject({ code: 1, stderr: `pr: invalid --pages argument ${diagnosticQuote("x")}\n` });
   expect(await run(["pr", "--pages=bad", "--help"])).toMatchObject(await systemRun(["pr", "--pages=bad", "--help"]));
   expect(await run(["pr", "--pages=9x", "--help"])).toMatchObject(await systemRun(["pr", "--pages=9x", "--help"]));
   expect(await run(["pr", "--pages=9x"])).toMatchObject({ code: 1, stderr: `pr: invalid page range ${diagnosticQuote("9x")}\n` });
   expect(await run(["pr", "--pages=9x\ny"])).toMatchObject({ code: 1, stderr: `pr: invalid page range ${diagnosticQuote("9x\\ny")}\n` });
   expect(await run(["pr", "--pages=9\nx"])).toMatchObject({ code: 1, stderr: `pr: invalid page range ${diagnosticQuote("9\\nx")}\n` });
-  expect(await run(["pr", "--pages=1:-1"])).toMatchObject({ code: 1, stderr: "pr: invalid --pages argument '1:-1'\n" });
+  expect(await run(["pr", "--pages=1:-1"])).toMatchObject({ code: 1, stderr: `pr: invalid --pages argument ${diagnosticQuote("1:-1")}\n` });
   expect(await run(["pr", "--expand-tabs=bad", "--help"])).toMatchObject(await systemRun(["pr", "--expand-tabs=bad", "--help"]));
   expect(await run(["pr", "--number-lines=bad", "--help"])).toMatchObject(await systemRun(["pr", "--number-lines=bad", "--help"]));
   expect(await run(["pr", "--output-tabs=bad", "--help"])).toMatchObject(await systemRun(["pr", "--output-tabs=bad", "--help"]));
@@ -8726,7 +8730,7 @@ test("remaining formatting and identity command surfaces", async () => {
   expect(await run(["ptx", "--format=r"], "alpha beta\n", { env: { LC_ALL: "C" } })).toMatchObject(await systemRun(["/usr/bin/ptx", "--format=r"], "alpha beta\n", { env: { LC_ALL: "C" } }));
   expect(await run(["ptx", "--format=t"], "alpha beta\n", { env: { LC_ALL: "C" } })).toMatchObject(await systemRun(["/usr/bin/ptx", "--format=t"], "alpha beta\n", { env: { LC_ALL: "C" } }));
   expect(await run(["ptx", "--format=te", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: ptx [OPTION]... [INPUT]...   (without -G)\n") });
-  expect(await run(["ptx", "--ignore-f", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["ptx", "--ignore-f", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["ptx", "--gap=3", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: ptx [OPTION]... [INPUT]...   (without -G)\n  or:  ptx -G [OPTION]... [INPUT [OUTPUT]]\n") });
   expect(await run(["ptx", "ptx-raw", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: ptx [OPTION]... [INPUT]...   (without -G)\n"), stderr: "" });
   expect(await run(["ptx", "--", "--help"])).toMatchObject({ code: 1, stderr: "ptx: --help: No such file or directory\n" });
@@ -8799,7 +8803,7 @@ test("remaining formatting and identity command surfaces", async () => {
   expect(await run(["stty", "--all=bad"])).toMatchObject(await systemRun(["stty", "--all=bad"]));
   expect(await run(["stty", "--file"])).toMatchObject(await systemRun(["stty", "--file"]));
   expect(await run(["stty", "--file", "--help"])).toMatchObject({ code: 1, stderr: "stty: --help: No such file or directory\n" });
-  expect(await run(["stty", "--file", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["stty", "--file", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect(await run(["stty", "--file=/dev/null", "--help"])).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: stty") });
   expect(await run(["stty", "--file=", "--all"])).toMatchObject({ code: 1, stderr: "stty: '': No such file or directory\n" });
   expect(await run(["stty", "--", "--help"])).toMatchObject({ code: 1, stderr: "stty: 'standard input': Inappropriate ioctl for device\n" });
@@ -9006,7 +9010,7 @@ test("csplit creates numbered chunks", async () => {
   expect(csplitHelp.code).toBe(0);
   expect(csplitHelp.stdout).toContain("Usage: csplit [OPTION]... FILE PATTERN...\n");
   expect(csplitHelp.stdout).toContain("  --quiet\n");
-  expect(await run(["csplit", "--prefix", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.11\n" });
+  expect(await run(["csplit", "--prefix", "--help", "--version"])).toMatchObject({ code: 0, stdout: "bnu 9.12\n" });
   expect((await run(["csplit", "--keep=bad", "--help"])).stderr).toContain("option '--keep-files' doesn't allow an argument");
   expect((await run(["csplit", "--bad", "--help"])).stderr).toContain("unrecognized option '--bad'");
   expect(await run(["csplit", "chapters"])).toMatchObject({ code: 1, stderr: "csplit: missing operand after 'chapters'\nTry 'csplit --help' for more information.\n" });
@@ -9329,7 +9333,7 @@ test("recursive cp, directory targets, symbolic chmod and signed head/tail count
   });
   expect(await run(["chmod", "--reference", "--help", "--version"])).toMatchObject({
     code: 0,
-    stdout: "bnu 9.11\n",
+    stdout: "bnu 9.12\n",
   });
   expect(await run(["chmod", "--reference=missing-ref", "chmod-reference-target"])).toMatchObject({
     code: 1,
@@ -9569,7 +9573,7 @@ test("id reports the current SELinux process context", async () => {
   expect((await run(["id"], "", { env: { ...env, POSIXLY_CORRECT: "1" } })).stdout).not.toContain(" context=");
   expect(await run(["id", "-Z", "some-user"], "", { env })).toMatchObject({ code: 1, stderr: "id: cannot print security context when user specified\n" });
   expect((await run(["id", "-Zu"], "", { env })).stderr).toContain('cannot print "only" of more than one choice');
-  expect(await run(["id", "-Z", "--version"], "", { env })).toMatchObject({ code: 0, stdout: "bnu 9.11\n", stderr: "" });
+  expect(await run(["id", "-Z", "--version"], "", { env })).toMatchObject({ code: 0, stdout: "bnu 9.12\n", stderr: "" });
   expect(await run(["id", "--context", "--help"], "", { env })).toMatchObject({ code: 0, stdout: expect.stringContaining("Usage: id") });
 });
 

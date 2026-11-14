@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH SHRED "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH SHRED "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 shred \- overwrite a file to hide its contents, and optionally delete it
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ shred \- overwrite a file to hide its contents, and optionally delete it
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Overwrite the specified FILE(s) repeatedly, in order to make it harder
 for even very expensive hardware probing to recover the data.
@@ -50,6 +50,9 @@ display this help and exit
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/shred#shred--version'\fB\-\-version\fP\X'tty: link'
 output version information and exit
+.PP
+FILE will be skipped with a diagnostic message if it is a FIFO, socket, or
+terminal, since its data does not reside on disk.
 .PP
 Delete FILE(s) if \fB\-\-remove\fR (\fB\-u\fR) is specified.  The default is not to remove
 the files because it is common to operate on device files like \fI\,/dev/hda\/\fP,

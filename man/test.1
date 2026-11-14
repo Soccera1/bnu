@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH TEST "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH TEST "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 test \- check file types and compare values
 .SH SYNOPSIS
@@ -20,7 +20,7 @@ test \- check file types and compare values
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Exit with the status determined by EXPRESSION.
 .TP
@@ -32,18 +32,21 @@ output version information and exit
 .PP
 An omitted EXPRESSION defaults to false.  Otherwise,
 EXPRESSION is true or false and sets exit status.  It is one of:
-.TP
+.PP
+.PD 0
+.TP 29
 ( EXPRESSION )
 EXPRESSION is true
-.TP
+.TP 29
 ! EXPRESSION
 EXPRESSION is false
-.TP
+.TP 29
 EXPRESSION1 \fB\-a\fR EXPRESSION2
 both EXPRESSION1 and EXPRESSION2 are true
-.TP
+.TP 29
 EXPRESSION1 \fB\-o\fR EXPRESSION2
 either EXPRESSION1 or EXPRESSION2 is true
+.PD
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-n'\fB\-n STRING\fP\X'tty: link'
 the length of STRING is nonzero
@@ -53,45 +56,53 @@ equivalent to \fB\-n\fR STRING
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-z'\fB\-z STRING\fP\X'tty: link'
 the length of STRING is zero
-.TP
+.PD 0
+.TP 21
 STRING1 = STRING2
 the strings are equal
-.TP
+.TP 21
 STRING1 != STRING2
 the strings are not equal
-.TP
+.TP 21
 STRING1 > STRING2
 STRING1 is greater than STRING2 in the current locale
-.TP
+.TP 21
 STRING1 < STRING2
 STRING1 is less than STRING2 in the current locale
-.TP
+.PD
+.PP
+.PD 0
+.TP 24
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-eq'\fBINTEGER1 \-eq INTEGER2\fP\X'tty: link'
 INTEGER1 is equal to INTEGER2
-.TP
+.TP 24
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-ge'\fBINTEGER1 \-ge INTEGER2\fP\X'tty: link'
 INTEGER1 is greater than or equal to INTEGER2
-.TP
+.TP 24
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-gt'\fBINTEGER1 \-gt INTEGER2\fP\X'tty: link'
 INTEGER1 is greater than INTEGER2
-.TP
+.TP 24
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-le'\fBINTEGER1 \-le INTEGER2\fP\X'tty: link'
 INTEGER1 is less than or equal to INTEGER2
-.TP
+.TP 24
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-lt'\fBINTEGER1 \-lt INTEGER2\fP\X'tty: link'
 INTEGER1 is less than INTEGER2
-.TP
+.TP 24
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-ne'\fBINTEGER1 \-ne INTEGER2\fP\X'tty: link'
 INTEGER1 is not equal to INTEGER2
-.TP
+.PD
+.PP
+.PD 0
+.TP 18
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-ef'\fBFILE1 \-ef FILE2\fP\X'tty: link'
 FILE1 and FILE2 have the same device and inode numbers
-.TP
+.TP 18
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-nt'\fBFILE1 \-nt FILE2\fP\X'tty: link'
 FILE1 is newer (modification date) than FILE2
-.TP
+.TP 18
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-ot'\fBFILE1 \-ot FILE2\fP\X'tty: link'
 FILE1 is older than FILE2
+.PD
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-b'\fB\-b FILE\fP\X'tty: link'
 FILE exists and is block special
@@ -109,7 +120,7 @@ FILE exists
 FILE exists and is a regular file
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-g'\fB\-g FILE\fP\X'tty: link'
-FILE exists and is set\-group\-ID
+FILE exists and its set\-group\-ID bit is set
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#test-G'\fB\-G FILE\fP\X'tty: link'
 FILE exists and is owned by the effective group ID

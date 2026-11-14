@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH NOHUP "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH NOHUP "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 nohup \- run a command immune to hangups, with output to a non-tty
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ nohup \- run a command immune to hangups, with output to a non-tty
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Run COMMAND, ignoring hangup signals.
 .TP
@@ -31,18 +31,21 @@ Your shell may have its own version of nohup, which usually supersedes
 the version described here.  Please refer to your shell's documentation
 for details about the options it supports.
 .SS "Exit status:"
-.TP
+.PP
+.PD 0
+.TP 5
 125
 if the nohup command itself fails
-.TP
+.TP 5
 126
 if COMMAND is found but cannot be invoked
-.TP
+.TP 5
 127
 if COMMAND cannot be found
-.TP
+.TP 5
 \-
 the exit status of COMMAND otherwise
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by Jim Meyering.

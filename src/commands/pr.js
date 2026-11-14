@@ -318,11 +318,11 @@ export function parsePrColumnCount(value) {
 export function validatePrPages(pages) {
   if (pages == null) return;
   const text = String(pages);
-  if (/^\d+[A-Za-z]+$/.test(text) && text.length > 30) throw new UsageError(`invalid suffix in --pages argument '${text}'`);
-  if (/^\d+$/.test(text) && text.length > 30) throw new UsageError(`--pages argument '${text}' too large`);
-  if (/^[A-Za-z]+$/.test(text)) throw new UsageError(`invalid --pages argument '${text}'`);
+  if (/^\d+[A-Za-z]+$/.test(text) && text.length > 30) throw new UsageError(`invalid suffix in --pages argument ${localeQuotedEscapedDiagnostic(text)}`);
+  if (/^\d+$/.test(text) && text.length > 30) throw new UsageError(`--pages argument ${localeQuotedEscapedDiagnostic(text)} too large`);
+  if (/^[A-Za-z]+$/.test(text)) throw new UsageError(`invalid --pages argument ${localeQuotedEscapedDiagnostic(text)}`);
   if (/^\d+[A-Za-z]/.test(text) || (/^\d/.test(text) && /[\x00-\x1f\x7f]/.test(text))) throw new UsageError(`invalid page range ${localeQuotedEscapedDiagnostic(text)}`);
-  if (!/^\d+([:-]\d+)?$/.test(text)) throw new UsageError(`invalid --pages argument '${text}'`);
+  if (!/^\d+([:-]\d+)?$/.test(text)) throw new UsageError(`invalid --pages argument ${localeQuotedEscapedDiagnostic(text)}`);
 }
 
 export function parsePrPageRange(pages) {

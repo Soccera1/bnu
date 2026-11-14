@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH CHGRP "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH CHGRP "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 chgrp \- change group ownership
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ chgrp \- change group ownership
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Change the group of each FILE to GROUP.
 With \fB\-\-reference\fR, change the group of each FILE to that of RFILE.
@@ -71,12 +71,14 @@ display this help and exit
 \X'tty: link https://www.gnu.org/software/coreutils/chgrp#chgrp--version'\fB\-\-version\fP\X'tty: link'
 output version information and exit
 .SH EXAMPLES
-.TP
+.PD 0
+.TP 20
 chgrp staff /u
 Change the group of /u to "staff".
-.TP
+.TP 20
 chgrp \-hR staff /u
 Change the group of /u and subfiles to "staff".
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by David MacKenzie and Jim Meyering.

@@ -226,8 +226,8 @@ export function parseGNUBlockSize(value) {
 
 export function gnuBlockSizeErrorMessage(option, value) {
   const text = String(value).replace(/^'/, "");
-  if (/^\+?\d+[A-Za-z]+$/.test(text)) return `invalid suffix in ${option} argument '${value}'`;
-  return `invalid ${option} argument '${value}'`;
+  if (/^\+?\d+[A-Za-z]+$/.test(text)) return `invalid suffix in ${option} argument ${localeQuotedEscapedDiagnostic(value)}`;
+  return `invalid ${option} argument ${localeQuotedEscapedDiagnostic(value)}`;
 }
 
 export function parseGNUBlockSizeEnvInfo(value, defaultSize) {

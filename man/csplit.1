@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH CSPLIT "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH CSPLIT "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 csplit \- split a file into sections determined by context lines
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ csplit \- split a file into sections determined by context lines
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Output pieces of FILE separated by PATTERN(s) to files 'xx00', 'xx01', ...,
 and output byte counts of each piece to standard output.
@@ -44,21 +44,24 @@ display this help and exit
 \X'tty: link https://www.gnu.org/software/coreutils/csplit#csplit--version'\fB\-\-version\fP\X'tty: link'
 output version information and exit
 .SS "Each PATTERN may be:"
-.TP
+.PP
+.PD 0
+.TP 19
 INTEGER
 copy up to but not including specified line number
-.TP
+.TP 19
 /REGEXP/[OFFSET]
 copy up to but not including a matching line
-.TP
+.TP 19
 %REGEXP%[OFFSET]
 skip to, but not including a matching line
-.TP
+.TP 19
 {INTEGER}
 repeat the previous pattern specified number of times
-.TP
+.TP 19
 {*}
 repeat the previous pattern as many times as possible
+.PD
 .PP
 A line OFFSET is an integer optionally preceded by '+' or '\-'
 .SH AUTHORS

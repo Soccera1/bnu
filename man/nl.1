@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH NL "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH NL "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 nl \- number lines of files
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ nl \- number lines of files
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Write each FILE to standard output, with line numbers added.
 .PP
@@ -63,30 +63,36 @@ more than two characters, and also specifying the empty string (\fB\-d\fR '')
 disables section matching.
 .PP
 STYLE is one of:
-.TP
+.PP
+.PD 0
+.TP 7
 a
 number all lines
-.TP
+.TP 7
 t
 number only nonempty lines
-.TP
+.TP 7
 n
 number no lines
-.TP
+.TP 7
 pBRE
 number only lines that contain a match for the basic regular
 expression, BRE
+.PD
 .PP
 FORMAT is one of:
-.TP
+.PP
+.PD 0
+.TP 7
 ln
 left justified, no leading zeros
-.TP
+.TP 7
 rn
 right justified, no leading zeros
-.TP
+.TP 7
 rz
 right justified, leading zeros
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by Scott Bartram and David MacKenzie.

@@ -4,7 +4,7 @@ import { COMMAND_HELP_OPTIONS } from "./help-options.js";
 import { SPECIAL_HELP } from "./help.js";
 import { isOutputWriteError } from "./runtime.js";
 
-export const VERSION = "bnu 9.11";
+export const VERSION = "bnu 9.12";
 
 export class UsageError extends Error {
   constructor(message, showHelp = false) {

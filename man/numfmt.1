@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH NUMFMT "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH NUMFMT "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .\" Define monospaced roman font for groff in troff mode.
 .if t .if \n(.g \{\
 . ds mono \f(CR
@@ -13,7 +13,7 @@ numfmt \- Convert numbers from/to human-readable strings
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Reformat NUMBER(s), or the numbers from standard input if none are specified.
 .PP
@@ -85,44 +85,50 @@ display this help and exit
 \X'tty: link https://www.gnu.org/software/coreutils/numfmt#numfmt--version'\fB\-\-version\fP\X'tty: link'
 output version information and exit
 .SS "UNIT options:"
-.TP
+.PP
+.PD 0
+.TP 11
 none
 no auto\-scaling is done; suffixes will trigger an error
-.TP
+.TP 11
 auto
 accept optional single/two letter suffix:
 1K = 1000, 1k = 1000,
 1Ki = 1024,
 1M = 1000000,
 1Mi = 1048576,
-.TP
+.TP 11
 si
 accept optional single letter suffix:
 1k = 1000, 1K = 1000,
 1M = 1000000,
 \&...
-.TP
+.TP 11
 iec
 accept optional single letter suffix:
 1K = 1024, 1k = 1024,
 1M = 1048576,
 \&...
-.TP
+.TP 11
 iec\-i
 accept optional two\-letter suffix:
 1Ki = 1024, 1ki = 1024,
 1Mi = 1048576,
 \&...
+.PD
 .SS "FIELDS supports \fBcut\fP(1) style field ranges:"
-.TP
+.PP
+.PD 0
+.TP 5
 N
 N'th field, counted from 1
-.TP
+.TP 5
 N\-
 from N'th field, to end of line
-.TP
+.TP 5
 N\-M
 from N'th to M'th field (inclusive)
+.PD
 .TP
 \fB\-M\fR
 from first to M'th field (inclusive)

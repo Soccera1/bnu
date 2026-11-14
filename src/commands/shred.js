@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { closeSync, openSync, readSync } from "node:fs";
+import { closeSync, constants as fsConstants, openSync, readSync } from "node:fs";
 import { rm, stat, writeFile } from "node:fs/promises";
 import { basename as pathBasename } from "node:path";
 import { localeQuotedDiagnostic, localeQuotedEscapedDiagnostic, normalizeLongOptionByPrefix, parseGNUSize, parseOptions, systemErrorMessage, textInputDiagnosticName } from "../shared/common.js";
@@ -105,7 +105,23 @@ export async function shredCmd(args) {
     for (const file of operands) {
       const display = shredQuotedName(file);
       try {
+        try {
+          closeSync(openSync(file, fsConstants.O_WRONLY | fsConstants.O_NONBLOCK));
+        } catch (error) {
+          // Opening a FIFO with no reader reports ENXIO. Diagnose its type;
+          // retain the open error if the file disappeared before stat.
+          if (error.code !== "ENXIO") {
+            if (!(opts.f || opts.force)) throw error;
+          } else {
+            const info = await stat(file).catch(() => null);
+            if (!info?.isFIFO()) throw error;
+          }
+        }
         const s = await stat(file);
+        if (s.isFIFO() || s.isSocket()) {
+          stderr(`shred: ${display}: invalid file type\n`);
+          return 1;
+        }
         if (removeMode !== false && !(opts.f || opts.force) && !(s.mode & 0o200)) {
           stderr(`shred: ${display}: Permission denied\n`);
           return 1;

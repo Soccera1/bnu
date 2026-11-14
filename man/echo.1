@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH ECHO "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH ECHO "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 echo \- display a line of text
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ echo \- display a line of text
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Echo the STRING(s) to standard output.
 .TP
@@ -31,42 +31,45 @@ display this help and exit
 output version information and exit
 .PP
 If \fB\-e\fR is in effect, the following sequences are recognized:
-.TP
+.PP
+.PD 0
+.TP 8
 \e\e
 backslash
-.TP
+.TP 8
 \ea
-alert (BEL)
-.TP
+alert (bell)
+.TP 8
 \eb
 backspace
-.TP
+.TP 8
 \ec
 produce no further output
-.TP
+.TP 8
 \ee
 escape
-.TP
+.TP 8
 \ef
 form feed
-.TP
+.TP 8
 \en
 new line
-.TP
+.TP 8
 \er
 carriage return
-.TP
+.TP 8
 \et
 horizontal tab
-.TP
+.TP 8
 \ev
 vertical tab
-.TP
+.TP 8
 \e0NNN
 byte with octal value NNN (1 to 3 digits)
-.TP
+.TP 8
 \exHH
 byte with hexadecimal value HH (1 to 2 digits)
+.PD
 .PP
 Your shell may have its own version of echo, which usually supersedes
 the version described here.  Please refer to your shell's documentation

@@ -5,6 +5,7 @@ import { isAbsolute, relative, resolve } from "node:path";
 import { normalizeLongOptionByPrefix, normalizeLongOptionsByPrefix, parseOptions } from "../shared/common.js";
 import { UsageError, stderr, stdout } from "../shared/diagnostics.js";
 import { canonicalPath, readlinkErrorMessage, readlinkQuotedName } from "../shared/paths.js";
+import { quoteOutputName, terminalQuotingStyle } from "../shared/quoting.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
 export const REALPATH_LONG_OPTIONS = ["canonicalize", "canonicalize-existing", "canonicalize-missing", "logical", "physical", "quiet", "relative-to", "relative-base", "strip", "no-symlinks", "zero", "help", "version"];
@@ -41,11 +42,12 @@ export async function realpathCmd(args) {
     await requireRealpathRelativeDirectory(opts["relative-base"]);
   }
   const sep = opts.z || opts.zero ? "\0" : "\n";
+  const quotingStyle = terminalQuotingStyle("realpath", sep === "\0");
   let status = 0;
   for (const file of operands) {
     try {
       if (file === "") throw Object.assign(new Error("No such file or directory"), { code: "ENOENT" });
-      stdout(formatRealpathOutput(await canonicalPath(file, opts), opts) + sep);
+      stdout(quoteOutputName(formatRealpathOutput(await canonicalPath(file, opts), opts), quotingStyle) + sep);
     } catch (error) {
       if (!(opts.q || opts.quiet)) stderr(`realpath: ${readlinkQuotedName(file)}: ${readlinkErrorMessage(error)}\n`);
       status = 1;

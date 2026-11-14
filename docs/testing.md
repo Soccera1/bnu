@@ -47,12 +47,12 @@ BNU_FACTOR_WORKERS=2 \
 
 ## GNU command tests
 
-The [GNU Coreutils 9.11](https://ftp.gnu.org/gnu/coreutils/coreutils-9.11.tar.xz)
+The [GNU Coreutils 9.12](https://ftp.gnu.org/gnu/coreutils/coreutils-9.12.tar.xz)
 source tarball is tracked at the repository root through Git LFS. Ensure the
 LFS object is materialized before using the harness:
 
 ```sh
-git lfs pull --include=coreutils-9.11.tar.xz
+git lfs pull --include=coreutils-9.12.tar.xz
 ```
 
 Use `--tarball PATH` to test against a separately downloaded archive.
@@ -86,7 +86,7 @@ bun run test:gnu -- --strict tests/misc/echo.sh
 
 | Option | Effect |
 |---|---|
-| `--all` | Select all 733 tests in GNU's standard command-test inventory. |
+| `--all` | Select all 761 tests in GNU's standard command-test inventory. |
 | `--list` | Print the selected test names without running them. |
 | `--strict` | Return a non-zero status if any selected test fails. |
 | `--root-tests` | Restrict the selection to tests GNU marks as root-only. |

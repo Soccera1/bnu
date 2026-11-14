@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH RUNCON "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH RUNCON "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 runcon \- run command with specified security context
 .SH SYNOPSIS
@@ -11,7 +11,7 @@ runcon \- run command with specified security context
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 Run COMMAND with completely-specified CONTEXT, or with current or
 transitioned security context modified by one or more of LEVEL,
 ROLE, TYPE, and USER.
@@ -52,18 +52,21 @@ display this help and exit
 \X'tty: link https://www.gnu.org/software/coreutils/runcon#runcon--version'\fB\-\-version\fP\X'tty: link'
 output version information and exit
 .SS "Exit status:"
-.TP
+.PP
+.PD 0
+.TP 5
 125
 if the runcon command itself fails
-.TP
+.TP 5
 126
 if COMMAND is found but cannot be invoked
-.TP
+.TP 5
 127
 if COMMAND cannot be found
-.TP
+.TP 5
 \-
 the exit status of COMMAND otherwise
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by Russell Coker.

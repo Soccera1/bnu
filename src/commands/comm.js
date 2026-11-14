@@ -72,12 +72,10 @@ export async function comm(args) {
   }
   let left;
   let right;
-  let sharedStdinError = false;
   if (operands[0] === "-" && operands[1] === "-") {
     const records = splitCommByteRecords(await readAll("-"), sepByte);
     left = records.filter((_, index) => index % 2 === 0);
     right = records.filter((_, index) => index % 2 === 1);
-    sharedStdinError = true;
   } else {
     let leftBytes;
     let rightBytes;
@@ -119,10 +117,6 @@ export async function comm(args) {
     out.push(Buffer.from(String(counts[0])), delimBytes, Buffer.from(String(counts[1])), delimBytes, Buffer.from(String(counts[2])), delimBytes, Buffer.from("total"), sep);
   }
   stdout(Buffer.concat(out));
-  if (sharedStdinError) {
-    stderr("comm: -\n");
-    return 1;
-  }
   if (opts["nocheck-order"] || order.messages.length === 0) return 0;
   const fullyPairable = left.length === right.length && left.every((line, index) => byteRecordsEqual(line, right[index]));
   if (!opts["check-order"] && fullyPairable) return 0;

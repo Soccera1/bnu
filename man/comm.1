@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH COMM "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH COMM "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 comm \- compare two sorted files line by line
 .SH SYNOPSIS
@@ -8,11 +8,11 @@ comm \- compare two sorted files line by line
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Compare sorted files FILE1 and FILE2 line by line.
 .PP
-When FILE1 or FILE2 (not both) is \-, read standard input.
+When FILE1 or FILE2 is \-, read standard input.
 .PP
 With no options, produce three\-column output.  Column one contains
 lines unique to FILE1, column two contains lines unique to FILE2,
@@ -51,12 +51,14 @@ output version information and exit
 .PP
 Comparisons honor the rules specified by 'LC_COLLATE'.
 .SH EXAMPLES
-.TP
+.PD 0
+.TP 22
 comm \-12 file1 file2
 Print only lines present in both file1 and file2.
-.TP
+.TP 21
 comm \-3 file1 file2
 Print lines in file1 not in file2, and vice versa.
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by Richard M. Stallman and David MacKenzie.

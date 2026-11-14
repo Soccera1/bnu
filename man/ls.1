@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH LS "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH LS "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 ls \- list directory contents
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ ls \- list directory contents
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 List information about the FILEs (the current directory by default).
 Sort entries alphabetically if none of \fB\-cftuvSUX\fR nor \fB\-\-sort\fR is specified.
@@ -236,15 +236,18 @@ with \fB\-\-color\fR=\fI\,never\/\fR.  With \fB\-\-color\fR=\fI\,auto\/\fR, ls e
 standard output is connected to a terminal.  The LS_COLORS environment
 variable can change the settings.  Use the \fBdircolors\fP(1) command to set it.
 .SS "Exit status:"
-.TP
+.PP
+.PD 0
+.TP 3
 0
 if OK,
-.TP
+.TP 3
 1
 if minor problems (e.g., cannot access subdirectory),
-.TP
+.TP 3
 2
 if serious trouble (e.g., cannot access command\-line argument).
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by Richard M. Stallman and David MacKenzie.

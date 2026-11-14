@@ -6,10 +6,10 @@ import { localeQuotedEscapedDiagnostic, machineName, parseOptions } from "../sha
 import { UsageError, stdout } from "../shared/diagnostics.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
-export const UNAME_LONG_OPTIONS = ["all", "kernel-name", "nodename", "kernel-release", "kernel-version", "machine", "processor", "hardware-platform", "operating-system", "help", "version"];
+export const UNAME_LONG_OPTIONS = ["all", "all-labeled", "kernel-name", "nodename", "kernel-release", "kernel-version", "machine", "processor", "hardware-platform", "operating-system", "help", "version"];
 
 export function unameMetaOption(args) {
-  const shortKnownOptions = new Set(["a", "s", "n", "r", "v", "m", "p", "i", "o"]);
+  const shortKnownOptions = new Set(["a", "A", "s", "n", "r", "v", "m", "p", "i", "o"]);
   for (const arg of args) {
     if (arg === "--") return null;
     if (!arg.startsWith("-") || arg === "-") continue;
@@ -30,11 +30,12 @@ export function unameMetaOption(args) {
 export async function unameCmd(args) {
   args = normalizeUnameLongOptions(args);
   const { opts, operands } = parseOptions(args, {
-    short: { a: false, s: false, n: false, r: false, v: false, m: false, p: false, i: false, o: false },
-    long: { all: false, "kernel-name": false, nodename: false, "kernel-release": false, "kernel-version": false, machine: false, processor: false, "hardware-platform": false, "operating-system": false, help: false, version: false },
+    short: { a: false, A: false, s: false, n: false, r: false, v: false, m: false, p: false, i: false, o: false },
+    long: { all: false, "all-labeled": false, "kernel-name": false, nodename: false, "kernel-release": false, "kernel-version": false, machine: false, processor: false, "hardware-platform": false, "operating-system": false, help: false, version: false },
   });
   if (operands.length) throw new UsageError(`extra operand ${localeQuotedEscapedDiagnostic(operands[0])}`, true);
-  const all = opts.a || opts.all;
+  const labeled = opts.A || opts["all-labeled"];
+  const all = opts.a || opts.all || labeled;
   const fields = [];
   const selected = all || opts.s || opts["kernel-name"] || opts.n || opts.nodename || opts.r || opts["kernel-release"] || opts.v || opts["kernel-version"] || opts.m || opts.machine || opts.p || opts.processor || opts.i || opts["hardware-platform"] || opts.o || opts["operating-system"];
   if (!selected || all || opts.s || opts["kernel-name"]) fields.push(osType());
@@ -45,7 +46,8 @@ export async function unameCmd(args) {
   if (all || opts.p || opts.processor) fields.push(unameProcessorName());
   if (all || opts.i || opts["hardware-platform"]) fields.push(unameHardwarePlatform());
   if (all || opts.o || opts["operating-system"]) fields.push(process.platform === "linux" ? "GNU/Linux" : process.platform);
-  stdout(`${fields.join(" ")}\n`);
+  const labels = ["Kernel name", "Node name", "Kernel release", "Kernel version", "Machine", "Processor", "Hardware platform", "Operating system"];
+  stdout(`${labeled ? fields.map((value, index) => `${labels[index]}: ${value}`).join("\n") : fields.join(" ")}\n`);
   return 0;
 }
 
@@ -68,6 +70,7 @@ export function normalizeUnameLongOption(arg) {
   const eq = body.indexOf("=");
   const name = eq === -1 ? body : body.slice(0, eq);
   if (!name) return arg;
+  if (UNAME_LONG_OPTIONS.includes(name)) return arg;
   const matches = UNAME_LONG_OPTIONS.filter((option) => option.startsWith(name));
   if (matches.length === 0) return arg;
   if (matches.length > 1) {

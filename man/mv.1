@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH MV "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH MV "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 mv \- move (rename) files
 .SH SYNOPSIS
@@ -14,7 +14,7 @@ mv \- move (rename) files
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Rename SOURCE to DEST, or move SOURCE(s) to DIRECTORY.
 .PP
@@ -39,7 +39,7 @@ do not prompt before overwriting
 prompt before overwrite
 .TP
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#mv-n'\fB\-n, \-\-no\-clobber\fP\X'tty: link'
-do not overwrite an existing file
+(deprecated) silently skip existing files.  See also \fB\-\-update\fR
 .PP
 If you specify more than one of \fB\-i\fR, \fB\-f\fR, \fB\-n\fR, only the final one takes effect.
 .TP
@@ -90,18 +90,21 @@ in files being replaced if they're older than the corresponding source file.
 The backup suffix is '~', unless set with \fB\-\-suffix\fR or SIMPLE_BACKUP_SUFFIX.
 The version control method may be selected via the \fB\-\-backup\fR option or through
 the VERSION_CONTROL environment variable.  Here are the values:
-.TP
+.PP
+.PD 0
+.TP 16
 none, off
 never make backups (even if \fB\-\-backup\fR is given)
-.TP
+.TP 16
 numbered, t
 make numbered backups
-.TP
+.TP 16
 existing, nil
 numbered if numbered backups exist, simple otherwise
-.TP
+.TP 16
 simple, never
 always make simple backups
+.PD
 .SH AUTHORS
 Upstream GNU Coreutils documentation authors:
 Written by Mike Parker, David MacKenzie, and Jim Meyering.

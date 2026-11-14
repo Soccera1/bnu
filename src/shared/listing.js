@@ -1318,15 +1318,23 @@ export function encodeLsFileUriPath(path) {
 }
 
 export function quoteLsName(name, opts) {
-  const displayName = pathDisplayName(name);
+  let displayName = pathDisplayName(name);
   if (opts.zero) return displayName;
   const style = lsResolvedQuotingStyle(opts);
+  if (style === "literal" && !((opts.C || opts.x || opts.m) && opts.width === Number.POSITIVE_INFINITY)) displayName = displayName.replaceAll("\n", "?");
   const text = opts.q && !["c", "escape", "shell-escape", "clocale", "locale"].includes(style) ? lsQuestionName(displayName) : displayName;
   if (style === "literal") return text;
+  if (opts.m && displayName.includes(",")) {
+    if (style === "shell" || style === "shell-always") return shellQuoteLsName(displayName, true, text);
+    if (style === "shell-escape" || style === "shell-escape-always") return shellEscapeLsName(displayName, true);
+    if (style === "escape") return lsEscapedName(displayName, { escapeSpaces: true }).replaceAll(",", "\\,");
+    if (style === "c-maybe") return `"${lsEscapedName(displayName)}"`;
+  }
   if (style === "shell") return shellQuoteLsName(displayName, false, text);
   if (style === "question") return lsQuestionName(displayName);
   if (style === "escape") return lsEscapedName(displayName, { escapeSpaces: true });
   if (style === "c") return `"${lsEscapedName(displayName)}"`;
+  if (style === "c-maybe") return /[\s\\"\x00-\x1f\x7f]/.test(displayName) ? `"${lsEscapedName(displayName)}"` : displayName;
   if (style === "clocale") return lsUsesUtf8Locale() ? `‘${lsEscapedName(displayName, { escapeDouble: false })}’` : `"${lsEscapedName(displayName)}"`;
   if (style === "locale") return lsUsesUtf8Locale() ? `‘${lsEscapedName(displayName, { escapeDouble: false })}’` : `'${lsEscapedName(displayName)}'`;
   if (style === "shell-always" || style === "shell-al") return shellQuoteLsName(displayName, true, text);
@@ -1346,14 +1354,16 @@ export function quoteLsDirectoryLabelName(name, opts) {
 export function lsResolvedQuotingStyle(opts) {
   if (opts.N) return "literal";
   if (opts.Q || opts["quote-name"]) return "c";
-  const style = opts.quoting ?? opts["quoting-style"];
+  const style = opts.quoting ?? opts["quoting-style"] ?? process.env.QUOTING_STYLE;
   return resolveLsQuotingStyle(style) ?? (opts.q ? "question" : process.stdout.isTTY ? "shell-escape" : "literal");
 }
 
 export function lsQuestionName(name) {
   return [...String(name)].map((ch) => {
     const code = ch.codePointAt(0);
-    return code < 32 || code === 127 ? "?" : ch;
+    if (code < 32 || code >= 127 && code <= 0x9f || code >= 0xdc80 && code <= 0xdcff) return "?";
+    if (!lsUsesUtf8Locale() && code > 127) return "?".repeat(Buffer.byteLength(ch));
+    return ch;
   }).join("");
 }
 

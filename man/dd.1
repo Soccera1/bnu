@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH DD "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH DD "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 dd \- convert and copy a file
 .SH SYNOPSIS
@@ -11,52 +11,55 @@ dd \- convert and copy a file
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Copy a file, converting and formatting according to the operands.
-.TP
+.PP
+.PD 0
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddbs'\fBbs=BYTES\fP\X'tty: link'
 read and write up to BYTES bytes at a time (default: 512);
 overrides ibs and obs
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddcbs'\fBcbs=BYTES\fP\X'tty: link'
 convert BYTES bytes at a time
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddconv'\fBconv=CONVS\fP\X'tty: link'
 convert the file as per the comma separated symbol list
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddcount'\fBcount=N\fP\X'tty: link'
 copy only N input blocks
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddibs'\fBibs=BYTES\fP\X'tty: link'
 read up to BYTES bytes at a time (default: 512)
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddif'\fBif=FILE\fP\X'tty: link'
 read from FILE instead of standard input
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddiflag'\fBiflag=FLAGS\fP\X'tty: link'
 read as per the comma separated symbol list
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddobs'\fBobs=BYTES\fP\X'tty: link'
 write BYTES bytes at a time (default: 512)
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddof'\fBof=FILE\fP\X'tty: link'
 write to FILE instead of standard output
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddoflag'\fBoflag=FLAGS\fP\X'tty: link'
 write as per the comma separated symbol list
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddseek'\fBseek=N\fP\X'tty: link'
 (or oseek=N) skip N obs sized output blocks
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddskip'\fBskip=N\fP\X'tty: link'
 (or iseek=N) skip N ibs sized input blocks
-.TP
+.TP 16
 \X'tty: link https://www.gnu.org/software/coreutils/manual/coreutils.html#ddstatus'\fBstatus=LEVEL\fP\X'tty: link'
 The LEVEL of information to print to standard error;
 \&'none' suppresses everything but error messages,
 \&'noxfer' suppresses the final transfer statistics,
 \&'progress' shows periodic transfer statistics
+.PD
 .PP
 N and BYTES may be followed by the following multiplicative suffixes:
 c=1, w=2, b=512, kB=1000, K=1024, MB=1000*1000, M=1024*1024, xM=M,
@@ -65,90 +68,96 @@ Binary prefixes can be used, too: KiB=K, MiB=M, and so on.
 If N ends in 'B', it counts bytes not blocks.
 .PP
 Each CONV symbol may be:
-.TP
+.PP
+.PD 0
+.TP 10
 ascii
 from EBCDIC to ASCII
-.TP
+.TP 10
 ebcdic
 from ASCII to EBCDIC
-.TP
+.TP 10
 ibm
 from ASCII to alternate EBCDIC
-.TP
+.TP 10
 block
 pad newline\-terminated records with spaces to cbs\-size
-.TP
+.TP 10
 unblock
 replace trailing spaces in cbs\-size records with newline
-.TP
+.TP 10
 lcase
 change upper case to lower case
-.TP
+.TP 10
 ucase
 change lower case to upper case
-.TP
+.TP 10
 sparse
 try to seek rather than write all\-NUL output blocks
-.TP
+.TP 10
 swab
 swap every pair of input bytes
-.TP
+.TP 10
 sync
 pad every input block with NULs to ibs\-size; when used
 with block or unblock, pad with spaces rather than NULs
-.TP
+.TP 10
 excl
 fail if the output file already exists
-.TP
+.TP 10
 nocreat
 do not create the output file
-.TP
+.TP 10
 notrunc
 do not truncate the output file
-.TP
+.TP 10
 noerror
 continue after read errors
-.TP
+.TP 11
 fdatasync
 physically write output file data before finishing
-.TP
+.TP 10
 fsync
 likewise, but also write metadata
+.PD
 .PP
 Each FLAG symbol may be:
-.TP
+.PP
+.PD 0
+.TP 10
 append
 append mode (makes sense only for output; conv=notrunc suggested)
-.TP
+.TP 10
 direct
 use direct I/O for data
-.TP
+.TP 11
 directory
 fail unless a directory
-.TP
+.TP 10
 dsync
 use synchronized I/O for data
-.TP
+.TP 10
 sync
 likewise, but also for metadata
-.TP
+.TP 11
 fullblock
 accumulate full blocks of input (iflag only)
-.TP
+.TP 10
 nonblock
 use non\-blocking I/O
-.TP
+.TP 10
 noatime
 do not update access time
-.TP
+.TP 10
 nocache
 Request to drop cache.  See also oflag=sync
-.TP
+.TP 10
 noctty
 do not assign controlling terminal from file
-.TP
+.TP 10
 nofollow
 do not follow symlinks
+.PD
 .PP
 Sending a USR1 signal to a running 'dd' process makes it
 print I/O statistics to standard error and then resume copying.

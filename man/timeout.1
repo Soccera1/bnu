@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH TIMEOUT "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH TIMEOUT "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 timeout \- run a command with a time limit
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ timeout \- run a command with a time limit
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Start COMMAND, and kill it if still running after DURATION.
 .PP
@@ -49,24 +49,27 @@ Upon timeout, send the TERM signal to COMMAND, if no other SIGNAL specified.
 The TERM signal kills any process that does not block or catch that signal.
 It may be necessary to use the KILL signal, since this signal can't be caught.
 .SS "Exit status:"
-.TP
+.PP
+.PD 0
+.TP 5
 124
 if COMMAND times out, and \fB\-\-preserve\-status\fR is not specified
-.TP
+.TP 5
 125
 if the timeout command itself fails
-.TP
+.TP 5
 126
 if COMMAND is found but cannot be invoked
-.TP
+.TP 5
 127
 if COMMAND cannot be found
-.TP
+.TP 5
 137
 if COMMAND (or timeout itself) is sent the KILL (9) signal (128+9)
-.TP
+.TP 5
 \-
 the exit status of COMMAND otherwise
+.PD
 .SH BUGS
 Some platforms don't currently support timeouts beyond the year 2038.
 .SH AUTHORS

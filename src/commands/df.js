@@ -48,7 +48,7 @@ export function scanDfShortMetaOption(args, index) {
   const arg = args[index];
   for (let j = 1; j < arg.length; j++) {
     const ch = arg[j];
-    if ("ahHiklPT".includes(ch)) continue;
+    if ("ahHikmlPT".includes(ch)) continue;
     if (ch === "B") {
       const inlineValue = arg.slice(j + 1);
       const value = inlineValue === "" ? args[index + 1] : inlineValue;
@@ -79,7 +79,7 @@ export async function dfCmd(args) {
   args = normalizeDfLongOptions(args);
   args = normalizeDfOutputAlias(args);
   const outputValues = dfRepeatedOutputValues(args);
-  const { opts, operands } = parseOptions(args, { short: { a: false, h: false, H: false, i: false, k: false, l: false, P: false, T: false, t: "value", x: "value", B: "value" }, long: { all: false, "human-readable": false, si: false, inodes: false, local: false, "block-size": "value", total: false, output: "optional-value", type: "value", "exclude-type": "value", "print-type": false, sync: false, "no-sync": false, portability: false, help: false, version: false } });
+  const { opts, operands } = parseOptions(args, { short: { a: false, h: false, H: false, i: false, k: false, m: false, l: false, P: false, T: false, t: "value", x: "value", B: "value" }, long: { all: false, "human-readable": false, si: false, inodes: false, local: false, "block-size": "value", total: false, output: "optional-value", type: "value", "exclude-type": "value", "print-type": false, sync: false, "no-sync": false, portability: false, help: false, version: false } });
   const rawOperands = rawOperandPlan("df", args, operands, {
     valueOptions: ["--block-size", "--type", "--exclude-type"],
     shortValueOptions: ["B", "t", "x"],
@@ -255,6 +255,7 @@ export function normalizeDfLongOption(arg) {
 
 export function dfBlockSizeInfo(opts) {
   if (opts.k) return { size: 1024, label: "1K-blocks" };
+  if (opts.m) return { size: 1024 ** 2, label: "1M-blocks" };
   const shortOption = opts.B !== undefined;
   const explicit = opts.B !== undefined || opts["block-size"] !== undefined;
   const value = explicit ? shortOption ? opts.B : opts["block-size"] : dfBlockSizeEnvValue();

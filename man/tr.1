@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH TR "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH TR "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 tr \- translate or delete characters
 .SH SYNOPSIS
@@ -8,7 +8,7 @@ tr \- translate or delete characters
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Translate, squeeze, and/or delete characters from standard input,
 writing to standard output.  STRING1 and STRING2 specify arrays of
@@ -36,81 +36,84 @@ output version information and exit
 .PP
 ARRAYs are specified as strings of characters.  Most represent themselves.
 Interpreted sequences are:
-.TP
+.PP
+.PD 0
+.TP 16
 \eNNN
 character with octal value NNN (1 to 3 octal digits)
-.TP
+.TP 16
 \e\e
 backslash
-.TP
+.TP 16
 \ea
 audible BEL
-.TP
+.TP 16
 \eb
 backspace
-.TP
+.TP 16
 \ef
 form feed
-.TP
+.TP 16
 \en
 new line
-.TP
+.TP 16
 \er
 return
-.TP
+.TP 16
 \et
 horizontal tab
-.TP
+.TP 16
 \ev
 vertical tab
-.TP
+.TP 16
 CHAR1\-CHAR2
 all characters from CHAR1 to CHAR2 in ascending order
-.TP
+.TP 16
 [CHAR*]
 in ARRAY2, copies of CHAR until length of ARRAY1
-.TP
+.TP 16
 [CHAR*REPEAT]
 REPEAT copies of CHAR, REPEAT octal if starting with 0
-.TP
+.TP 16
 [:alnum:]
 all letters and digits
-.TP
+.TP 16
 [:alpha:]
 all letters
-.TP
+.TP 16
 [:blank:]
 all horizontal whitespace
-.TP
+.TP 16
 [:cntrl:]
 all control characters
-.TP
+.TP 16
 [:digit:]
 all digits
-.TP
+.TP 16
 [:graph:]
 all printable characters, not including space
-.TP
+.TP 16
 [:lower:]
 all lower case letters
-.TP
+.TP 16
 [:print:]
 all printable characters, including space
-.TP
+.TP 16
 [:punct:]
 all punctuation characters
-.TP
+.TP 16
 [:space:]
 all horizontal or vertical whitespace
-.TP
+.TP 16
 [:upper:]
 all upper case letters
-.TP
+.TP 16
 [:xdigit:]
 all hexadecimal digits
-.TP
+.TP 16
 [=CHAR=]
 all characters which are equivalent to CHAR
+.PD
 .PP
 Translation occurs if \fB\-d\fR is not given and both STRING1 and STRING2 appear.
 \fB\-t\fR is only significant when translating.  ARRAY2 is extended to length of

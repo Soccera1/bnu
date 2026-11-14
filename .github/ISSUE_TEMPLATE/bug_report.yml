@@ -70,7 +70,7 @@ body:
     id: gnu-comparison
     attributes:
       label: GNU coreutils reproduction
-      description: Run the same reproduction with GNU coreutils 9.11 and show its output and exit status so the difference is clear.
+      description: Run the same reproduction with GNU coreutils 9.12 and show its output and exit status so the difference is clear.
       render: shell
     validations:
       required: true
@@ -84,5 +84,5 @@ body:
           required: true
         - label: I verified the problem with the current BNU revision.
           required: true
-        - label: I ran the same reproduction with GNU coreutils 9.11 and confirmed that its behavior differs from BNU.
+        - label: I ran the same reproduction with GNU coreutils 9.12 and confirmed that its behavior differs from BNU.
           required: true

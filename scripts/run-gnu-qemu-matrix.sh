@@ -117,7 +117,7 @@ comm -23 "$inventory" "$passed" | sort -u >"$unresolved"
 unexpected=$logs/unexpected-unresolved
 comm -23 "$unresolved" "$allowed" >"$unexpected"
 count=$(wc -l <"$inventory")
-[[ $count -eq 733 ]] || die "expected 733 upstream command tests, found $count"
+[[ $count -eq 761 ]] || die "expected 761 upstream command tests, found $count"
 if [[ -s $unexpected ]]; then
   note "unexpected unresolved tests:"
   sed 's/^/  /' "$unexpected" >&2

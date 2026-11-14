@@ -1,5 +1,5 @@
-.\" Adapted for BNU from the GNU Coreutils 9.11 manual page; see doc/README.md.
-.TH STTY "1" "2026-07-28" "BNU 9.11" "BNU Commands"
+.\" Adapted for BNU from the GNU Coreutils 9.12 manual page; see doc/README.md.
+.TH STTY "1" "2026-11-15" "BNU 9.12" "BNU Commands"
 .SH NAME
 stty \- change and print terminal line settings
 .SH SYNOPSIS
@@ -14,7 +14,7 @@ stty \- change and print terminal line settings
 .SH DESCRIPTION
 .\" This page is derived from GNU Coreutils documentation.
 This page documents BNU, an independent Bun implementation compatible with
-GNU Coreutils 9.11.
+GNU Coreutils 9.12.
 .PP
 Print or change terminal characteristics.
 .PP
@@ -38,285 +38,333 @@ output version information and exit
 Optional \- before SETTING indicates negation.  An * marks non\-POSIX
 settings.  The underlying system defines which settings are available.
 .SS "Special characters:"
-.TP
+.PP
+.PD 0
+.TP 16
 * discard CHAR
 CHAR will toggle discarding of output
-.TP
+.TP 14
 eof CHAR
 CHAR will send an end of file (terminate the input)
-.TP
+.TP 14
 eol CHAR
 CHAR will end the line
-.TP
+.PD
+.PD 0
+.TP 16
 * eol2 CHAR
 alternate CHAR for ending the line
-.TP
+.TP 14
 erase CHAR
 CHAR will erase the last character typed
-.TP
+.TP 14
 intr CHAR
 CHAR will send an interrupt signal
-.TP
+.TP 14
 kill CHAR
 CHAR will erase the current line
-.TP
+.PD
+.PD 0
+.TP 16
 * lnext CHAR
 CHAR will enter the next character quoted
-.TP
+.TP 14
 quit CHAR
 CHAR will send a quit signal
-.TP
+.PD
+.PD 0
+.TP 16
 * rprnt CHAR
 CHAR will redraw the current line
-.TP
+.TP 14
 start CHAR
 CHAR will restart the output after stopping it
-.TP
+.TP 14
 stop CHAR
 CHAR will stop the output
-.TP
+.TP 14
 susp CHAR
 CHAR will send a terminal stop signal
-.TP
+.PD
+.PD 0
+.TP 16
 * swtch CHAR
 CHAR will switch to a different shell layer
-.TP
+.TP 16
 * werase CHAR
 CHAR will erase the last word typed
+.PD
 .SS "Special settings:"
-.TP
+.PP
+.PD 0
+.TP 14
 N
 set the input and output speeds to N bauds
-.TP
+.TP 14
 cols N
 tell the kernel that the terminal has N columns
-.TP
+.PD
+.PD 0
+.TP 16
 * columns N
 same as cols N
-.TP
+.TP 16
 * [\-]drain
 wait for transmission before applying settings (on by default)
-.TP
+.TP 14
 ispeed N
 set the input speed to N
-.TP
+.PD
+.PD 0
+.TP 16
 * line N
 use line discipline N
-.TP
+.TP 14
 min N
 with \fB\-icanon\fR, set N characters minimum for a completed read
-.TP
+.TP 14
 ospeed N
 set the output speed to N
-.TP
+.TP 14
 rows N
 tell the kernel that the terminal has N rows
-.TP
+.TP 14
 size
 print the number of rows and columns according to the kernel
-.TP
+.TP 14
 speed
 print the terminal speed
-.TP
+.TP 14
 time N
 with \fB\-icanon\fR, set read timeout of N tenths of a second
+.PD
 .SS "Control settings:"
-.TP
+.PP
+.PD 0
+.TP 14
 [\-]clocal
 disable modem control signals
-.TP
+.TP 14
 [\-]cread
 allow input to be received
-.TP
+.PD
+.PD 0
+.TP 16
 * [\-]crtscts
 enable RTS/CTS handshaking
-.TP
+.TP 14
 csN
 set character size to N bits, N in [5..8]
-.TP
+.TP 14
 [\-]cstopb
 use two stop bits per character (one with '\-')
-.TP
+.TP 14
 [\-]hup
 send a hangup signal when the last process closes the tty
-.TP
+.TP 14
 [\-]hupcl
 same as [\-]hup
-.TP
+.TP 14
 [\-]parenb
 generate parity bit in output and expect parity bit in input
-.TP
+.TP 14
 [\-]parodd
 set odd parity (or even parity with '\-')
+.PD
 .TP
 * [\-]cmspar
 use "stick" (mark/space) parity
 .SS "Input settings:"
-.TP
+.PP
+.PD 0
+.TP 14
 [\-]brkint
 breaks cause an interrupt signal
-.TP
+.TP 14
 [\-]icrnl
 translate carriage return to newline
-.TP
+.TP 14
 [\-]ignbrk
 ignore break characters
-.TP
+.TP 14
 [\-]igncr
 ignore carriage return
-.TP
+.TP 14
 [\-]ignpar
 ignore characters with parity errors
-.TP
+.PD
+.PD 0
+.TP 16
 * [\-]imaxbel
 beep and do not flush a full input buffer on a character
-.TP
+.TP 14
 [\-]inlcr
 translate newline to carriage return
-.TP
+.TP 14
 [\-]inpck
 enable input parity checking
-.TP
+.TP 14
 [\-]istrip
 clear high (8th) bit of input characters
-.TP
+.PD
+.PD 0
+.TP 16
 * [\-]iutf8
 assume input characters are UTF\-8 encoded
-.TP
+.TP 16
 * [\-]iuclc
 translate uppercase characters to lowercase
-.TP
+.TP 16
 * [\-]ixany
 let any character restart output, not only start character
-.TP
+.TP 14
 [\-]ixoff
 enable sending of start/stop characters
-.TP
+.TP 14
 [\-]ixon
 enable XON/XOFF flow control
-.TP
+.TP 14
 [\-]parmrk
 mark parity errors (with a 255\-0\-character sequence)
-.TP
+.TP 14
 [\-]tandem
 same as [\-]ixoff
+.PD
 .SS "Output settings:"
-.TP
+.PP
+.PD 0
+.TP 16
 * bsN
 backspace delay style, N in [0..1]
-.TP
+.TP 16
 * crN
 carriage return delay style, N in [0..3]
-.TP
+.TP 16
 * ffN
 form feed delay style, N in [0..1]
-.TP
+.TP 16
 * nlN
 newline delay style, N in [0..1]
-.TP
+.TP 16
 * [\-]ocrnl
 translate carriage return to newline
-.TP
+.TP 16
 * [\-]ofdel
 use delete characters for fill instead of NUL characters
-.TP
+.TP 16
 * [\-]ofill
 use fill (padding) characters instead of timing for delays
-.TP
+.TP 16
 * [\-]olcuc
 translate lowercase characters to uppercase
-.TP
+.TP 16
 * [\-]onlcr
 translate newline to carriage return\-newline
-.TP
+.TP 16
 * [\-]onlret
 newline performs a carriage return
-.TP
+.TP 16
 * [\-]onocr
 do not print carriage returns in the first column
-.TP
+.TP 14
 [\-]opost
 postprocess output
-.TP
+.PD
+.PD 0
+.TP 16
 * tabN
 horizontal tab delay style, N in [0..3]
-.TP
+.TP 16
 * tabs
 same as tab0
-.TP
+.TP 16
 * \fB\-tabs\fR
 same as tab3
-.TP
+.TP 16
 * vtN
 vertical tab delay style, N in [0..1]
+.PD
 .SS "Local settings:"
 .TP
 [\-]crterase
 echo erase characters as backspace\-space\-backspace
-.TP
+.PD 0
+.TP 16
 * crtkill
 kill all line by obeying the echoprt and echoe settings
-.TP
+.TP 16
 * \fB\-crtkill\fR
 kill all line by obeying the echoctl and echok settings
-.TP
+.TP 16
 * [\-]ctlecho
 echo control characters in hat notation ('^c')
-.TP
+.TP 14
 [\-]echo
 echo input characters
-.TP
+.PD
+.PD 0
+.TP 16
 * [\-]echoctl
 same as [\-]ctlecho
-.TP
+.TP 14
 [\-]echoe
 same as [\-]crterase
-.TP
+.TP 14
 [\-]echok
 echo a newline after a kill character
-.TP
+.PD
+.PD 0
+.TP 16
 * [\-]echoke
 same as [\-]crtkill
-.TP
+.TP 14
 [\-]echonl
 echo newline even if not echoing other characters
-.TP
+.PD
+.PD 0
+.TP 16
 * [\-]echoprt
 echo erased characters backward, between '\e' and '/'
-.TP
+.TP 16
 * [\-]extproc
 enable "LINEMODE"; useful with high latency links
-.TP
+.TP 16
 * [\-]flusho
 discard output
-.TP
+.TP 14
 [\-]icanon
 enable special characters: erase, kill, werase, rprnt
-.TP
+.TP 14
 [\-]iexten
 enable non\-POSIX special characters
-.TP
+.TP 14
 [\-]isig
 enable interrupt, quit, and suspend special characters
-.TP
+.TP 14
 [\-]noflsh
 disable flushing after interrupt and quit special characters
-.TP
+.PD
+.PD 0
+.TP 16
 * [\-]prterase
 same as [\-]echoprt
-.TP
+.TP 16
 * [\-]tostop
 stop background jobs that try to write to the terminal
-.TP
+.TP 16
 * [\-]xcase
 with icanon, escape with '\e' for uppercase characters
+.PD
 .SS "Combination settings:"
-.TP
+.PP
+.PD 0
+.TP 16
 * [\-]LCASE
 same as [\-]lcase
-.TP
+.TP 14
 cbreak
 same as \fB\-icanon\fR
+.PD
 .TP
 \fB\-cbreak\fR
 same as icanon
@@ -327,31 +375,37 @@ icanon, eof and eol characters to their default values
 .TP
 \fB\-cooked\fR
 same as raw
-.TP
+.PD 0
+.TP 14
 crt
 same as echoe echoctl echoke
-.TP
+.TP 14
 dec
 same as echoe echoctl echoke \fB\-ixany\fR intr ^c erase 0177
 kill ^u
-.TP
+.PD
+.PD 0
+.TP 16
 * [\-]decctlq
 same as [\-]ixany
-.TP
+.TP 14
 ek
 erase and kill characters to their default values
-.TP
+.TP 14
 evenp
 same as parenb \fB\-parodd\fR cs7
+.PD
 .TP
 \fB\-evenp\fR
 same as \fB\-parenb\fR cs8
-.TP
+.PD 0
+.TP 16
 * [\-]lcase
 same as xcase iuclc olcuc
-.TP
+.TP 14
 litout
 same as \fB\-parenb\fR \fB\-istrip\fR \fB\-opost\fR cs8
+.PD
 .TP
 \fB\-litout\fR
 same as parenb istrip opost cs7
@@ -367,12 +421,14 @@ same as parenb parodd cs7
 .TP
 \fB\-oddp\fR
 same as \fB\-parenb\fR cs8
-.TP
+.PD 0
+.TP 14
 [\-]parity
 same as [\-]evenp
-.TP
+.TP 14
 pass8
 same as \fB\-parenb\fR \fB\-istrip\fR cs8
+.PD
 .TP
 \fB\-pass8\fR
 same as parenb istrip cs7

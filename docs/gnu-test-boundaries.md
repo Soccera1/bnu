@@ -2,18 +2,17 @@
 
 ## Scope
 
-BNU tracks the 733 `.sh` and `.pl` scripts in GNU coreutils 9.11's standard
+BNU tracks the 761 `.sh` and `.pl` scripts in GNU coreutils 9.12's standard
 command-test inventory. A script can contain multiple assertions. GNU's
 C-internal `gnulib-tests` are outside this scope.
 
-The inventory contains 692 non-root tests and 41 tests GNU marks as root-only.
+The inventory contains 719 non-root tests and 42 tests GNU marks as root-only.
 The QEMU matrix routes those groups, plus security-module cases, to suitable
 guests.
 
-The last complete accepted matrix result, recorded before the July 2026
-single-call source refactor, is 727 passing tests and the six boundaries below.
-The refactored layout passes the local bounded suite, but these matrix results
-should remain identified as historical until the complete matrix is rerun. In
+The last complete accepted matrix result used Coreutils 9.11's 733 tests,
+before the July 2026 single-call source refactor: 727 passing tests and the six
+boundaries below. A complete 9.12 matrix has not yet been recorded. In
 each boundary case, the environment prevents a normal BNU command from
 beginning; it is not a skipped command behavior.
 

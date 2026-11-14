@@ -265,14 +265,14 @@ export async function readAllLimit(path, limit) {
 
 export function parseOdSize(value, option) {
   const text = String(value);
-  if (text === "") throw new UsageError(`invalid ${option} argument ''`);
+  if (text === "") throw new UsageError(`invalid ${option} argument ${localeQuotedEscapedDiagnostic(text)}`);
   try {
     const size = parseOdByteCount(text.replace(/^\+/, ""));
     return size > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(size);
   } catch (error) {
-    if (error instanceof UsageError && error.message === "too large") throw new UsageError(`${option} argument '${text}' too large`);
-    if (text.startsWith("-")) throw new UsageError(`invalid ${option} argument '${text}'`);
-    throw new UsageError(`invalid suffix in ${option} argument '${text}'`);
+    if (error instanceof UsageError && error.message === "too large") throw new UsageError(`${option} argument ${localeQuotedEscapedDiagnostic(text)} too large`);
+    if (text.startsWith("-") || !/^\+?\d/.test(text) && /[\x00-\x1f\x7f]/.test(text)) throw new UsageError(`invalid ${option} argument ${localeQuotedEscapedDiagnostic(text)}`);
+    throw new UsageError(`invalid suffix in ${option} argument ${localeQuotedEscapedDiagnostic(text)}`);
   }
 }
 
@@ -305,27 +305,28 @@ export function parseOdByteCount(text) {
 
 export function parseOdWidth(value, option) {
   const text = String(value);
+  if (/^\+?\d+$/.test(text) && BigInt(text) > 9223372036854775807n) throw new UsageError(`${option} argument ${localeQuotedEscapedDiagnostic(text)} too large`);
   let size;
   try {
     size = parseGNUSize(text.replace(/^\+/, ""));
   } catch {
-    if (text.startsWith("-") || !/^\+?\d/.test(text)) throw new UsageError(`invalid ${option} argument '${text}'`);
-    throw new UsageError(`invalid suffix in ${option} argument '${text}'`);
+    if (text.startsWith("-") || !/^\+?\d/.test(text)) throw new UsageError(`invalid ${option} argument ${localeQuotedEscapedDiagnostic(text)}`);
+    throw new UsageError(`invalid suffix in ${option} argument ${localeQuotedEscapedDiagnostic(text)}`);
   }
-  if (size <= 0) throw new UsageError(`invalid ${option} argument '${text}'`);
+  if (size <= 0) throw new UsageError(`invalid ${option} argument ${localeQuotedEscapedDiagnostic(text)}`);
   return size;
 }
 
 export function parseOdStringLength(value, option = "-S") {
   const text = String(value);
-  if (text === "") throw new UsageError(`invalid ${option} argument ''`);
+  if (text === "") throw new UsageError(`invalid ${option} argument ${localeQuotedEscapedDiagnostic(text)}`);
   try {
     const parsed = parseOdByteCount(/^\D+$/.test(text) ? `1${text}` : text);
     return parsed > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(parsed);
   } catch (error) {
-    if (error instanceof UsageError && error.message === "too large") throw new UsageError(`${option} argument '${text}' too large`);
-    if (text.startsWith("-") || /^[A-Za-z]$/.test(text)) throw new UsageError(`invalid ${option} argument '${text}'`);
-    throw new UsageError(`invalid suffix in ${option} argument '${text}'`);
+    if (error instanceof UsageError && error.message === "too large") throw new UsageError(`${option} argument ${localeQuotedEscapedDiagnostic(text)} too large`);
+    if (text.startsWith("-") || /^[A-Za-z]$/.test(text)) throw new UsageError(`invalid ${option} argument ${localeQuotedEscapedDiagnostic(text)}`);
+    throw new UsageError(`invalid suffix in ${option} argument ${localeQuotedEscapedDiagnostic(text)}`);
   }
 }
 
