@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { abi } from "../shared/libc.js";
 import { closeSync, openSync, readSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import { SEEK_CUR, fdStat, isWriteError, libc, normalizeLongOptionByPrefix, normalizeLongOptionsByPrefix, parseOptions, readAll, systemErrorMessage, textInputDiagnosticName } from "../shared/common.js";
@@ -7,9 +8,9 @@ import { fail, stderr, stdout } from "../shared/diagnostics.js";
 import { concatOutputParts, decodeValidUtf8, isSingleByteLocale } from "../shared/text.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
-export const F_GETFL = 3;
+export const F_GETFL = abi.F_GETFL;
 
-export const O_APPEND = 0o2000;
+export const O_APPEND = abi.O_APPEND;
 
 export const CAT_LONG_OPTIONS = ["number-nonblank", "number", "squeeze-blank", "show-nonprinting", "show-ends", "show-tabs", "show-all", "help", "version"];
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 
-import { FFIType, linkSymbols, ptr } from "bun:ffi";
+import { abi, interposedFunctions } from "../shared/libc.js";
+import { ptr } from "bun:ffi";
 import { constants as fsConstants, fstatSync, lstatSync, readSync, statSync, writeSync } from "node:fs";
 import { open, truncate } from "node:fs/promises";
 import { SEEK_CUR, SEEK_SET, ddBufferIsZero, headTailDiagnosticName, invalidOptionMessage, libc, libcErrno, localeQuotedDiagnostic, localeQuotedEscapedDiagnostic, shellEscapeLsName, systemErrorMessage } from "../shared/common.js";
@@ -8,7 +9,7 @@ import { UsageError, fail, stderr } from "../shared/diagnostics.js";
 import { outputWriteErrorMessage } from "../shared/runtime.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
-export const BLKGETSIZE64 = 0x80081272;
+export const BLKGETSIZE64 = abi.BLKGETSIZE64;
 
 export const DD_EBCDIC_TO_ASCII = Uint8Array.from([
   0x00, 0x01, 0x02, 0x03, 0x9c, 0x09, 0x86, 0x7f, 0x97, 0x8d, 0x8e, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
@@ -40,6 +41,10 @@ export async function ddCmd(args) {
   const cbs = parsed.cbs ?? 0;
   const iflags = new Set(String(options.iflag ?? "").split(",").filter(Boolean));
   const oflags = new Set(String(options.oflag ?? "").split(",").filter(Boolean));
+  if (abi.POSIX_FADV_DONTNEED === undefined &&
+      (iflags.has("nocache") || oflags.has("nocache") || oflags.has("direct"))) {
+    return fail("dd", "cache control is not supported on this platform");
+  }
   const conv = new Set(String(options.conv ?? "").split(",").filter(Boolean));
   const exclusiveOutput = conv.has("excl");
   const noCreateOutput = conv.has("nocreat");
@@ -172,17 +177,9 @@ export let ddIoApi;
 
 export function ddInterposedIoApi() {
   if (ddIoApi) return ddIoApi;
-  const definitions = {
-    fstat: { args: [FFIType.i32, FFIType.ptr], returns: FFIType.i32 },
-    ftruncate: { args: [FFIType.i32, FFIType.i64], returns: FFIType.i32 },
-    posix_fadvise: { args: [FFIType.i32, FFIType.i64, FFIType.i64, FFIType.i32], returns: FFIType.i32 },
-  };
-  const symbols = {};
-  for (const [name, definition] of Object.entries(definitions)) {
-    const address = libc.symbols.dlsym(0, ptr(Buffer.from(`${name}\0`)));
-    symbols[name] = { ptr: address, ...definition };
-  }
-  ddIoApi = linkSymbols(symbols).symbols;
+  const names = ["fstat", "ftruncate"];
+  if (abi.POSIX_FADV_DONTNEED !== undefined) names.push("posix_fadvise");
+  ddIoApi = interposedFunctions(names);
   return ddIoApi;
 }
 
@@ -389,7 +386,7 @@ export async function streamDdCopy({ input, output, skip, count, countValue, cou
         const io = ddInterposedIoApi();
         if (io.ftruncate(outputHandle.fd, seek) !== 0) {
           const truncateErrno = libcErrno();
-          const statBuffer = Buffer.alloc(256);
+          const statBuffer = Buffer.alloc(abi.stat_size);
           if (io.fstat(outputHandle.fd, ptr(statBuffer)) !== 0) {
             throw new UsageError(`cannot fstat '${output}': ${ddErrnoMessage(libcErrno())}`);
           }
@@ -463,11 +460,11 @@ export async function streamDdCopy({ input, output, skip, count, countValue, cou
       // actually reached EOF (or count=0 explicitly requested a whole-file
       // cache drop); a count-limited copy must not evict the untouched tail.
       const adviceLength = reachedInputEof || countValue === 0 ? 0 : inputBytesRead;
-      const adviceError = io.posix_fadvise(inputHandle.fd, skip, adviceLength, 4);
+      const adviceError = io.posix_fadvise(inputHandle.fd, skip, adviceLength, abi.POSIX_FADV_DONTNEED);
       if (adviceError !== 0) throw attachDdStats(new Error(), false, `failed to discard cache for: ${input}: ${ddErrnoMessage(adviceError)}`);
     }
     if (outputHandle && (oflags.has("nocache") || oflags.has("direct"))) {
-      const adviceError = io.posix_fadvise(outputHandle.fd, 0, 0, 4);
+      const adviceError = io.posix_fadvise(outputHandle.fd, 0, 0, abi.POSIX_FADV_DONTNEED);
       if (adviceError !== 0) throw attachDdStats(new Error(), false, `failed to discard cache for: ${output}: ${ddErrnoMessage(adviceError)}`);
     }
   } finally {
@@ -749,7 +746,7 @@ export function ddValidateDeviceSeek(fd, target) {
   try {
     block = fstatSync(fd).isBlockDevice();
   } catch {}
-  if (!block) return;
+  if (!block || BLKGETSIZE64 === undefined) return;
   const size = Buffer.alloc(8);
   if (libc.symbols.ioctl(fd, BLKGETSIZE64, ptr(size)) !== 0 || target > size.readBigUInt64LE(0)) throw ddSeekError(22);
 }

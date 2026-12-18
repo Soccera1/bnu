@@ -1,4 +1,5 @@
-import { FFIType, linkSymbols, ptr } from "bun:ffi";
+import { abi, interposedFunctions } from "./libc.js";
+import { ptr } from "bun:ffi";
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, renameSync, unlinkSync } from "node:fs";
 import { chown, copyFile, link as fsLink, unlink as fsUnlink, lchown, lstat, mkdir, mkdtemp, open, readlink, realpath, rename, rm, stat, symlink, truncate, writeFile } from "node:fs/promises";
 import { isAbsolute, join, basename as pathBasename, dirname as pathDirname, resolve } from "node:path";
@@ -6,13 +7,13 @@ import { AT_FDCWD, cstr, cstrPath, ddBufferIsZero, libc, libcErrno, localeQuoted
 import { InvocationError, UsageError, stdout } from "./diagnostics.js";
 import { errnoMessage, openDirectoryPathEntries, restoreSelinuxSecurityContext, selinuxSecurityContext, setFileMode, setSelinuxSecurityContext, touchSetPathTimes } from "./filesystem.js";
 
-export const SEEK_DATA = 3;
+export const SEEK_DATA = abi.SEEK_DATA;
 
-export const SEEK_HOLE = 4;
+export const SEEK_HOLE = abi.SEEK_HOLE;
 
 export let reflinkTempId = 0;
 
-export const FICLONE = 0x40049409;
+export const FICLONE = abi.FICLONE;
 
 export function cpDuplicateDisplayName(src) {
   return String(src).replace(/^\.\//, "");
@@ -326,6 +327,7 @@ export function cpDebugLine(options) {
 }
 
 export function cpCloneFile(src, dest, sourceMode = 0o666) {
+  if (FICLONE === undefined) return false;
   if (typeof src !== "string" || typeof dest !== "string") return false;
   let sourceFd = -1;
   let destFd = -1;
@@ -815,14 +817,11 @@ export let cpStatApi;
 export async function cpDestinationStat(path) {
   if (!process.env.LD_PRELOAD) return await stat(path).catch(() => null);
   if (!cpStatApi) {
-    const address = libc.symbols.dlsym(0, ptr(Buffer.from("fstatat\0")));
-    cpStatApi = linkSymbols({
-      fstatat: { ptr: address, args: [FFIType.i32, FFIType.cstring, FFIType.ptr, FFIType.i32], returns: FFIType.i32 },
-    }).symbols;
+    cpStatApi = interposedFunctions(["fstatat"]);
   }
-  const buffer = Buffer.alloc(144);
+  const buffer = Buffer.alloc(abi.stat_size);
   if (cpStatApi.fstatat(AT_FDCWD, cstrPath(path), ptr(buffer), 0) !== 0) return null;
-  const mode = buffer.readUInt32LE(24);
+  const mode = buffer.readUIntLE(abi.stat_st_mode, abi.mode_size);
   return { isDirectory: () => (mode & 0xf000) === 0x4000 };
 }
 

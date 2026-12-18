@@ -3407,7 +3407,7 @@ test("every utility exposes an independently runnable single-call module", async
   expect(sharedModules.sort()).toEqual([
     "catalog.js", "checksum.js", "command.js", "common.js", "copy.js", "diagnostics.js", "environment.js", "quoting.js",
     "filesystem.js", "hash.js", "head-tail.js", "help-options.js", "help.js", "install.js",
-    "listing.js", "ownership.js", "paths.js", "process.js", "runtime.js", "system.js", "tabs.js",
+    "libc.js", "listing.js", "ownership.js", "paths.js", "process.js", "runtime.js", "system.js", "tabs.js",
     "test-expression.js", "text.js", "time.js",
     "archive.js", "awk-parser.js", "awk-runtime.js", "cpio-format.js", "diff-tools.js",
     "dwarf.js", "extended-help.js", "gzip.js", "llvm.js", "object-files.js",

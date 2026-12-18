@@ -1,17 +1,42 @@
 import { dlopen, FFIType, ptr, read } from "bun:ffi";
 import { readFileSync } from "node:fs";
 import { decodeSurrogateEscapedBytes, libc, readAll } from "./common.js";
+import { abi } from "./libc.js";
 import { InvocationError, encodeSurrogateEscapedString } from "./diagnostics.js";
 
-// Use the platform POSIX engine, including leftmost-longest matching, BRE
-// backreferences, character classes and the active locale. regex_t is opaque;
-// this deliberately overallocates suitably aligned storage on supported Linux.
-const regexApi = dlopen("libc.so.6", {
-  regcomp: { args: [FFIType.ptr, FFIType.ptr, FFIType.i32], returns: FFIType.i32 },
-  regexec: { args: [FFIType.ptr, FFIType.ptr, FFIType.u64, FFIType.ptr, FFIType.i32], returns: FFIType.i32 },
-  regerror: { args: [FFIType.i32, FFIType.ptr, FFIType.ptr, FFIType.u64], returns: FFIType.u64 },
-  regfree: { args: [FFIType.ptr], returns: FFIType.void },
-}).symbols;
+const regexApi = libc.symbols;
+const captureCount = 32;
+
+function readOffset(matches, offset) {
+  return abi.regoff_size === 8 ? Number(matches.readBigInt64LE(offset)) : matches.readInt32LE(offset);
+}
+
+function writeOffset(matches, offset, value) {
+  if (abi.regoff_size === 8) matches.writeBigInt64LE(BigInt(value), offset);
+  else matches.writeInt32LE(value, offset);
+}
+
+function executeRegex(storage, input, start, matches, newline) {
+  let flags = start > 0 ? abi.REG_NOTBOL : 0;
+  if (abi.REG_STARTEND !== undefined) {
+    writeOffset(matches, abi.match_rm_so, start);
+    writeOffset(matches, abi.match_rm_eo, input.length - 1);
+    const code = regexApi.regexec(ptr(storage), ptr(input), captureCount, ptr(matches), abi.REG_STARTEND | flags);
+    return { code, base: 0 };
+  }
+
+  // Without REG_STARTEND regexec stops at NUL. Search each remaining
+  // segment without introducing artificial ^ or $ boundaries.
+  for (let base = start; ; ) {
+    const end = input.indexOf(0, base);
+    const last = end === input.length - 1;
+    flags = base && !(newline && input[base - 1] === 10) ? abi.REG_NOTBOL : 0;
+    if (!last) flags |= abi.REG_NOTEOL;
+    const code = regexApi.regexec(ptr(storage), ptr(input) + base, captureCount, ptr(matches), flags);
+    if (last || code !== abi.REG_NOMATCH) return { code, base };
+    base = end + 1;
+  }
+}
 const finalizer = new FinalizationRegistry((storage) => regexApi.regfree(ptr(storage)));
 
 let pcreApi;
@@ -57,9 +82,15 @@ export class PerlRegex {
 
 export class TextRegex {
   constructor(pattern, { extended = false, ignoreCase = false, newline = false } = {}) {
-    libc.symbols.setlocale(0, Buffer.from([0]));
-    this.storage = Buffer.alloc(4096);
-    const code = regexApi.regcomp(ptr(this.storage), ptr(Buffer.concat([encodeSurrogateEscapedString(pattern), Buffer.from([0])])), (extended ? 1 : 0) | (ignoreCase ? 2 : 0) | (newline ? 4 : 0));
+    libc.symbols.setlocale(abi.LC_CTYPE, Buffer.from([0]));
+    this.newline = newline;
+    const storage = Buffer.alloc(abi.regex_size + abi.regex_align - 1);
+    const offset = (abi.regex_align - ptr(storage) % abi.regex_align) % abi.regex_align;
+    this.storage = storage.subarray(offset, offset + abi.regex_size);
+    const flags = (extended ? abi.REG_EXTENDED : 0) | (ignoreCase ? abi.REG_ICASE : 0)
+      | (newline ? abi.REG_NEWLINE : 0);
+    const source = Buffer.concat([encodeSurrogateEscapedString(pattern), Buffer.from([0])]);
+    const code = regexApi.regcomp(ptr(this.storage), ptr(source), flags);
     if (code) {
       const message = Buffer.alloc(1024);
       regexApi.regerror(code, ptr(this.storage), ptr(message), message.length);
@@ -69,18 +100,20 @@ export class TextRegex {
   }
   exec(text, start = 0) {
     const bytes = encodeSurrogateEscapedString(text);
-    const matches = new Int32Array(64);
-    matches[0] = encodeSurrogateEscapedString(text.slice(0, start)).length;
-    matches[1] = bytes.length;
+    const matches = Buffer.alloc(captureCount * abi.match_size);
+    const byteStart = encodeSurrogateEscapedString(text.slice(0, start)).length;
     const input = Buffer.concat([bytes, Buffer.from([0])]);
-    // REG_STARTEND permits embedded NUL and preserves anchors after a prior match.
-    const code = regexApi.regexec(ptr(this.storage), ptr(input), 32, ptr(matches), 4 | (start > 0 ? 1 : 0));
-    if (code === 1) return null;
+    const { code, base } = executeRegex(this.storage, input, byteStart, matches, this.newline);
+    if (code === abi.REG_NOMATCH) return null;
     if (code) throw new InvocationError("regular expression matching failed", 2, false);
     const result = [];
-    for (let i = 0; i < 32; i++) result.push(matches[2 * i] < 0 ? undefined : decodeSurrogateEscapedBytes(bytes.subarray(matches[2 * i], matches[2 * i + 1])));
-    result.index = decodeSurrogateEscapedBytes(bytes.subarray(0, matches[0])).length;
-    result.byteIndex = matches[0];
+    for (let i = 0; i < captureCount; i++) {
+      const begin = readOffset(matches, i * abi.match_size + abi.match_rm_so);
+      const end = readOffset(matches, i * abi.match_size + abi.match_rm_eo);
+      result.push(begin < 0 ? undefined : decodeSurrogateEscapedBytes(bytes.subarray(base + begin, base + end)));
+    }
+    result.byteIndex = base + readOffset(matches, abi.match_rm_so);
+    result.index = decodeSurrogateEscapedBytes(bytes.subarray(0, result.byteIndex)).length;
     return result;
   }
   test(text) { return this.exec(text) !== null; }

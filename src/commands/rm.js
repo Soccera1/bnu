@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-import { FFIType, linkSymbols, ptr, read, toArrayBuffer } from "bun:ffi";
+import { direntName, interposedFunctions } from "../shared/libc.js";
 import { unlinkSync, writeFileSync } from "node:fs";
 import { unlink as fsUnlink, lstat, rmdir } from "node:fs/promises";
 import { isAbsolute, basename as pathBasename, dirname as pathDirname } from "node:path";
@@ -53,17 +53,7 @@ export function rmInterposedDirectoryApi() {
     };
   }
   if (rmDirectoryApi) return rmDirectoryApi;
-  const definitions = {
-    opendir: { args: [FFIType.cstring], returns: FFIType.ptr },
-    readdir: { args: [FFIType.ptr], returns: FFIType.ptr },
-    closedir: { args: [FFIType.ptr], returns: FFIType.i32 },
-  };
-  const symbols = {};
-  for (const [name, definition] of Object.entries(definitions)) {
-    const address = libc.symbols.dlsym(0, ptr(Buffer.from(`${name}\0`)));
-    symbols[name] = { ptr: address, ...definition };
-  }
-  rmDirectoryApi = linkSymbols(symbols).symbols;
+  rmDirectoryApi = interposedFunctions(["opendir", "readdir", "closedir"]);
   return rmDirectoryApi;
 }
 
@@ -79,7 +69,7 @@ export function rmIterateDirectoryEntries(path) {
     let yielded = 0;
     try {
       while (true) {
-        const errnoPointer = libc.symbols.__errno_location();
+        const errnoPointer = libc.symbols.errnoPointer();
         if (errnoPointer) libc.symbols.memset(errnoPointer, 0, 4);
         const address = api.readdir(directory);
         if (!address) {
@@ -91,13 +81,7 @@ export function rmIterateDirectoryEntries(path) {
           }
           break;
         }
-        // Linux struct dirent places d_name immediately after d_type at byte
-        // 19.  Copy it before the next call reuses libc's dirent storage.
-        const recordLength = read.u16(address, 16);
-        const maximumNameLength = Math.max(0, recordLength - 19);
-        let nameLength = 0;
-        while (nameLength < maximumNameLength && read.u8(address + 19, nameLength) !== 0) nameLength++;
-        const name = Buffer.from(new Uint8Array(toArrayBuffer(address + 19, 0, nameLength)));
+        const name = direntName(address);
         if (name.equals(Buffer.from(".")) || name.equals(Buffer.from(".."))) continue;
         yielded++;
         yield name;

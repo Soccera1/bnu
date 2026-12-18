@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { abi } from "../shared/libc.js";
 import { fstatSync, readFileSync, readlinkSync } from "node:fs";
 import { lstat, stat, statfs } from "node:fs/promises";
 import { cstrPath, floorDivBigInt, groupName, invalidOptionMessage, libc, localeQuotedDiagnostic, localeQuotedEscapedDiagnostic, normalizeLongOptionByPrefix, pad, parseOptions, pathDisplayName, shellQuote, statAttachNanoseconds, systemErrorMessage, userNameForUid } from "../shared/common.js";
@@ -221,10 +222,10 @@ export function statFsIdText(file, fs) {
 
 export function nativeStatFsId(path) {
   try {
-    const buffer = Buffer.alloc(120);
+    const buffer = Buffer.alloc(abi.statfs_size);
     if (libc.symbols.statfs(cstrPath(path), buffer) !== 0) return null;
-    const first = buffer.readUInt32LE(56);
-    const second = buffer.readUInt32LE(60);
+    const first = buffer.readUInt32LE(abi.statfs_f_fsid);
+    const second = buffer.readUInt32LE(abi.statfs_f_fsid + 4);
     if (first === 0 && second === 0) return "0";
     return `${first.toString(16)}${second.toString(16).padStart(8, "0")}`;
   } catch {

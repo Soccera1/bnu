@@ -1,4 +1,4 @@
-import { readdir, rm } from "node:fs/promises";
+import { cp, readdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,6 +7,7 @@ const dist = join(root, "dist");
 const commandsSource = join(root, "src/commands");
 
 await rm(dist, { recursive: true, force: true });
+await cp(join(root, "src/abi"), join(dist, "abi"), { recursive: true });
 
 const commandEntrypoints = (await readdir(commandsSource))
   .filter((name) => name.endsWith(".js"))

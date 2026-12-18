@@ -4,56 +4,9 @@ import { access, readFile, readdir, stat } from "node:fs/promises";
 import { machine as osMachine } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { UsageError, VERSION, encodeSurrogateEscapedString, stdout } from "./diagnostics.js";
+import { abi, libc } from "./libc.js";
 
-export const libc = dlopen("libc.so.6", {
-  chdir: { args: [FFIType.cstring], returns: FFIType.i32 },
-  chroot: { args: [FFIType.cstring], returns: FFIType.i32 },
-  execve: { args: [FFIType.cstring, FFIType.ptr, FFIType.ptr], returns: FFIType.i32 },
-  execvp: { args: [FFIType.cstring, FFIType.ptr], returns: FFIType.i32 },
-  dlsym: { args: [FFIType.ptr, FFIType.ptr], returns: FFIType.ptr },
-  __errno_location: { args: [], returns: FFIType.ptr },
-  chmod: { args: [FFIType.cstring, FFIType.u32], returns: FFIType.i32 },
-  clock_settime: { args: [FFIType.i32, FFIType.ptr], returns: FFIType.i32 },
-  fcntl: { args: [FFIType.i32, FFIType.i32], returns: FFIType.i32 },
-  lseek: { args: [FFIType.i32, FFIType.i64, FFIType.i32], returns: FFIType.i64 },
-  memset: { args: [FFIType.ptr, FFIType.i32, FFIType.u64], returns: FFIType.ptr },
-  syscall: { args: [FFIType.u64, FFIType.u64, FFIType.u64, FFIType.u64, FFIType.u64], returns: FFIType.i64 },
-  ioctl: { args: [FFIType.i32, FFIType.u64, FFIType.u64], returns: FFIType.i32 },
-  kill: { args: [FFIType.i32, FFIType.i32], returns: FFIType.i32 },
-  poll: { args: [FFIType.ptr, FFIType.u64, FFIType.i32], returns: FFIType.i32 },
-  renameat2: { args: [FFIType.i32, FFIType.cstring, FFIType.i32, FFIType.cstring, FFIType.u32], returns: FFIType.i32 },
-  sched_getscheduler: { args: [FFIType.i32], returns: FFIType.i32 },
-  signal: { args: [FFIType.i32, FFIType.ptr], returns: FFIType.ptr },
-  sync: { args: [], returns: FFIType.void },
-  _exit: { args: [FFIType.i32], returns: FFIType.void },
-  sethostname: { args: [FFIType.cstring, FFIType.u64], returns: FFIType.i32 },
-  setgid: { args: [FFIType.u32], returns: FFIType.i32 },
-  setgroups: { args: [FFIType.u64, FFIType.ptr], returns: FFIType.i32 },
-  setuid: { args: [FFIType.u32], returns: FFIType.i32 },
-  statfs: { args: [FFIType.cstring, FFIType.ptr], returns: FFIType.i32 },
-  statx: { args: [FFIType.i32, FFIType.cstring, FFIType.i32, FFIType.u32, FFIType.ptr], returns: FFIType.i32 },
-  tcgetattr: { args: [FFIType.i32, FFIType.ptr], returns: FFIType.i32 },
-  tcsetattr: { args: [FFIType.i32, FFIType.i32, FFIType.ptr], returns: FFIType.i32 },
-  mkfifo: { args: [FFIType.cstring, FFIType.u32], returns: FFIType.i32 },
-  mknod: { args: [FFIType.cstring, FFIType.u32, FFIType.u64], returns: FFIType.i32 },
-  opendir: { args: [FFIType.cstring], returns: FFIType.ptr },
-  readdir: { args: [FFIType.ptr], returns: FFIType.ptr },
-  closedir: { args: [FFIType.ptr], returns: FFIType.i32 },
-  inotify_init1: { args: [FFIType.i32], returns: FFIType.i32 },
-  inotify_add_watch: { args: [FFIType.i32, FFIType.cstring, FFIType.u32], returns: FFIType.i32 },
-  inotify_rm_watch: { args: [FFIType.i32, FFIType.i32], returns: FFIType.i32 },
-  getpriority: { args: [FFIType.i32, FFIType.u32], returns: FFIType.i32 },
-  capget: { args: [FFIType.ptr, FFIType.ptr], returns: FFIType.i32 },
-  getxattr: { args: [FFIType.cstring, FFIType.cstring, FFIType.ptr, FFIType.u64], returns: FFIType.i64 },
-  setxattr: { args: [FFIType.cstring, FFIType.cstring, FFIType.ptr, FFIType.u64, FFIType.i32], returns: FFIType.i32 },
-  lsetxattr: { args: [FFIType.cstring, FFIType.cstring, FFIType.ptr, FFIType.u64, FFIType.i32], returns: FFIType.i32 },
-  setpriority: { args: [FFIType.i32, FFIType.u32, FFIType.i32], returns: FFIType.i32 },
-  setlocale: { args: [FFIType.i32, FFIType.cstring], returns: FFIType.ptr },
-  nl_langinfo: { args: [FFIType.i32], returns: FFIType.ptr },
-  strcoll: { args: [FFIType.cstring, FFIType.cstring], returns: FFIType.i32 },
-  truncate: { args: [FFIType.cstring, FFIType.i64], returns: FFIType.i32 },
-  utimensat: { args: [FFIType.i32, FFIType.cstring, FFIType.ptr, FFIType.i32], returns: FFIType.i32 },
-});
+export { libc };
 
 export let libselinux;
 
@@ -89,9 +42,9 @@ export function selinuxApi() {
   return libselinux;
 }
 
-export const SEEK_SET = 0;
+export const SEEK_SET = abi.SEEK_SET;
 
-export const SEEK_CUR = 1;
+export const SEEK_CUR = abi.SEEK_CUR;
 
 export const enc = new TextEncoder();
 
@@ -99,11 +52,11 @@ export const SIGPIPE_MASK = 1n << 12n;
 
 export const BNU_SIGPIPE_DEFAULT_ENV = "BNU_SIGPIPE_DEFAULT";
 
-export const AT_FDCWD = -100;
+export const AT_FDCWD = abi.AT_FDCWD;
 
-export const AT_SYMLINK_NOFOLLOW = 0x100;
+export const AT_SYMLINK_NOFOLLOW = abi.AT_SYMLINK_NOFOLLOW;
 
-export const STATX_ALL = 0x0fff;
+export const STATX_ALL = abi.STATX_ALL;
 
 export function decodeSurrogateEscapedBytes(bytes) {
   const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -450,7 +403,7 @@ export function rawCommandArgs(command) {
   }
 }
 
-export const LC_COLLATE = 3;
+export const LC_COLLATE = abi.LC_COLLATE;
 
 export function initializeSortLocaleCollation() {
   const locale = process.env.LC_ALL || process.env.LC_COLLATE || process.env.LANG || "C";
@@ -813,17 +766,16 @@ export function processSecurityContext() {
 }
 
 export function lsmSelfSecurityContext() {
-  if (process.platform !== "linux") return null;
-  // lsm_get_self_attr(LSM_ATTR_CURRENT, ...) is syscall 459 on Linux's
-  // current native ABIs.  Unlike the legacy proc attribute, it can select the
+  if (abi.__NR_lsm_get_self_attr === undefined) return null;
+  // Unlike the legacy proc attribute, lsm_get_self_attr can select the
   // SELinux record correctly when several security modules are compiled in.
   const size = Buffer.alloc(4);
-  libc.symbols.syscall(459, 100, 0, ptr(size), 0);
+  libc.symbols.syscall(abi.__NR_lsm_get_self_attr, 100, 0, ptr(size), 0, 0);
   const required = size.readUInt32LE(0);
   if (required < 32 || required > 1024 * 1024) return null;
   const records = Buffer.alloc(required);
   size.writeUInt32LE(required, 0);
-  const count = Number(libc.symbols.syscall(459, 100, ptr(records), ptr(size), 0));
+  const count = Number(libc.symbols.syscall(abi.__NR_lsm_get_self_attr, 100, ptr(records), ptr(size), 0, 0));
   if (count <= 0) return null;
   let offset = 0;
   for (let index = 0; index < count && offset + 32 <= records.length; index++) {
@@ -929,21 +881,22 @@ export function statAttachNanoseconds(statInfo, path, dereference) {
 }
 
 export function nativeStatNanoseconds(path, dereference) {
-  const buffer = Buffer.alloc(256);
+  if (!abi.statx_size) return null;
+  const buffer = Buffer.alloc(abi.statx_size);
   const flags = dereference ? 0 : AT_SYMLINK_NOFOLLOW;
   if (libc.symbols.statx(AT_FDCWD, cstrPath(path), flags, STATX_ALL, buffer) !== 0) return null;
-  const mask = buffer.readUInt32LE(0);
+  const mask = buffer.readUInt32LE(abi.statx_stx_mask);
   const fields = [
-    ["atime", 0x0020, 64],
-    ["birthtime", 0x0800, 80],
-    ["ctime", 0x0080, 96],
-    ["mtime", 0x0040, 112],
+    ["atime", abi.STATX_ATIME, abi.statx_stx_atime],
+    ["birthtime", abi.STATX_BTIME, abi.statx_stx_btime],
+    ["ctime", abi.STATX_CTIME, abi.statx_stx_ctime],
+    ["mtime", abi.STATX_MTIME, abi.statx_stx_mtime],
   ];
   const result = {};
   for (const [field, bit, offset] of fields) {
     if ((mask & bit) === 0) continue;
-    const seconds = buffer.readBigInt64LE(offset);
-    const nanoseconds = BigInt(buffer.readUInt32LE(offset + 8));
+    const seconds = buffer.readBigInt64LE(offset + abi.timestamp_tv_sec);
+    const nanoseconds = BigInt(buffer.readUInt32LE(offset + abi.timestamp_tv_nsec));
     result[`${field}Ns`] = seconds * 1_000_000_000n + nanoseconds;
   }
   return result;
@@ -1139,7 +1092,7 @@ export function touchStatDate(statInfo, field) {
 }
 
 export function libcErrno() {
-  const errnoPointer = libc.symbols.__errno_location();
+  const errnoPointer = libc.symbols.errnoPointer();
   return errnoPointer ? read.i32(errnoPointer, 0) : 0;
 }
 

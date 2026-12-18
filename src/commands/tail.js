@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { abi } from "../shared/libc.js";
 import { closeSync, existsSync, constants as fsConstants, fstatSync, openSync, readSync } from "node:fs";
 import { lstat, open, stat, writeFile } from "node:fs/promises";
 import { dirname as pathDirname } from "node:path";
@@ -10,27 +11,27 @@ import { POLLERR, POLLHUP, POLLNVAL, POLLOUT, pollFd, readStdinChunks } from "..
 import { quoteOutputName } from "../shared/quoting.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
-export const SEEK_END = 2;
+export const SEEK_END = abi.SEEK_END;
 
-export const POLLIN = 0x001;
+export const POLLIN = abi.POLLIN;
 
-export const IN_MODIFY = 0x00000002;
+export const IN_MODIFY = abi.IN_MODIFY;
 
-export const IN_ATTRIB = 0x00000004;
+export const IN_ATTRIB = abi.IN_ATTRIB;
 
-export const IN_CLOSE_WRITE = 0x00000008;
+export const IN_CLOSE_WRITE = abi.IN_CLOSE_WRITE;
 
-export const IN_MOVED_FROM = 0x00000040;
+export const IN_MOVED_FROM = abi.IN_MOVED_FROM;
 
-export const IN_MOVED_TO = 0x00000080;
+export const IN_MOVED_TO = abi.IN_MOVED_TO;
 
-export const IN_CREATE = 0x00000100;
+export const IN_CREATE = abi.IN_CREATE;
 
-export const IN_DELETE = 0x00000200;
+export const IN_DELETE = abi.IN_DELETE;
 
-export const IN_DELETE_SELF = 0x00000400;
+export const IN_DELETE_SELF = abi.IN_DELETE_SELF;
 
-export const IN_MOVE_SELF = 0x00000800;
+export const IN_MOVE_SELF = abi.IN_MOVE_SELF;
 
 export const TAIL_LONG_OPTIONS = ["bytes", "debug", "follow", "lines", "max-unchanged-stats", "pid", "quiet", "retry", "silent", "sleep-interval", "verbose", "zero-terminated", "help", "version"];
 
@@ -373,6 +374,7 @@ export async function tailTestPauseBeforeInotifyScan() {
 }
 
 export function tailInotifyOpen(files, followByName) {
+  if (!abi.inotify_size) return null;
   let fd;
   try {
     fd = libc.symbols.inotify_init1(fsConstants.O_NONBLOCK | fsConstants.O_CLOEXEC);
@@ -410,16 +412,16 @@ export function tailInotifyWait(state, timeout) {
   const events = Buffer.allocUnsafe(64 * 1024);
   try {
     const bytesRead = readSync(state.fd, events, 0, events.length, null);
-    for (let offset = 0; offset + 16 <= bytesRead;) {
-      const wd = events.readInt32LE(offset);
-      const nameLength = events.readUInt32LE(offset + 12);
+    for (let offset = 0; offset + abi.inotify_size <= bytesRead;) {
+      const wd = events.readInt32LE(offset + abi.inotify_wd);
+      const nameLength = events.readUInt32LE(offset + abi.inotify_len);
       for (const [file, watch] of state.files) {
         if (watch.wd === wd && state.pendingFiles.at(-1) !== file) {
           state.pendingFiles.push(file);
           break;
         }
       }
-      offset += 16 + nameLength;
+      offset += abi.inotify_size + nameLength;
     }
   } catch (error) {
     if (error?.code !== "EAGAIN") throw error;

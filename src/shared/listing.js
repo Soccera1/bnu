@@ -1,4 +1,5 @@
-import { ptr, read, toArrayBuffer } from "bun:ffi";
+import { abi, direntName } from "./libc.js";
+import { ptr, read } from "bun:ffi";
 import { lstatSync, statSync } from "node:fs";
 import { lstat, readlink, stat } from "node:fs/promises";
 import { hostname as osHostname } from "node:os";
@@ -586,7 +587,7 @@ export function lsReadDirectoryEntries(path) {
   const entries = [];
   try {
     while (true) {
-      const errnoPointer = libc.symbols.__errno_location();
+      const errnoPointer = libc.symbols.errnoPointer();
       if (errnoPointer) libc.symbols.memset(errnoPointer, 0, 4);
       const address = libc.symbols.readdir(directory);
       if (!address) {
@@ -594,13 +595,9 @@ export function lsReadDirectoryEntries(path) {
         if (errno) throw rmLibcError(errno);
         break;
       }
-      const recordLength = read.u16(address, 16);
-      const maximumNameLength = Math.max(0, recordLength - 19);
-      let nameLength = 0;
-      while (nameLength < maximumNameLength && read.u8(address + 19, nameLength) !== 0) nameLength++;
-      const name = Buffer.from(new Uint8Array(toArrayBuffer(address + 19, 0, nameLength)));
+      const name = direntName(address);
       if (name.equals(Buffer.from(".")) || name.equals(Buffer.from(".."))) continue;
-      entries.push({ name, type: read.u8(address, 18), inode: read.u64(address, 0) });
+      entries.push({ name, type: read.u8(address, abi.dirent_d_type), inode: read.u64(address, abi.dirent_d_ino) });
     }
   } finally {
     libc.symbols.closedir(directory);
@@ -692,21 +689,23 @@ export function lsCapabilityColorEnabled() {
 }
 
 export function lsFileHasCapability(path) {
+  if (!abi.__NR_capget) return false;
   // Match GNU ls/libcap's process capability probe, while reading the file
   // capability directly from Linux's canonical security.capability xattr.
   if (!lsCapabilityProbeDone) {
     const header = Buffer.alloc(8);
     const data = Buffer.alloc(24);
     header.writeUInt32LE(0x20080522, 0);
-    libc.symbols.capget(ptr(header), ptr(data));
+    libc.symbols.syscall(abi.__NR_capget, ptr(header), ptr(data), 0, 0, 0);
     lsCapabilityProbeDone = true;
   }
   return libc.symbols.getxattr(cstrPath(path), cstr("security.capability"), 0, 0n) > 0n;
 }
 
 export function lsNativeModeProbe(path) {
-  const buffer = Buffer.alloc(256);
-  libc.symbols.statx(AT_FDCWD, cstrPath(path), AT_SYMLINK_NOFOLLOW, 0x0002, buffer);
+  if (!abi.statx_size) return;
+  const buffer = Buffer.alloc(abi.statx_size);
+  libc.symbols.statx(AT_FDCWD, cstrPath(path), AT_SYMLINK_NOFOLLOW, abi.STATX_MODE, buffer);
 }
 
 export function lsNeedsStatNanoseconds(opts) {

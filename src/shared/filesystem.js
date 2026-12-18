@@ -1,3 +1,4 @@
+import { abi } from "./libc.js";
 import { FFIType, linkSymbols, ptr } from "bun:ffi";
 import { existsSync, lstatSync, mkdirSync, readSync } from "node:fs";
 import { chmod as fsChmod, lstat, lutimes, mkdir, opendir, realpath, stat, utimes } from "node:fs/promises";
@@ -144,7 +145,7 @@ export let lastSecurityContextErrno = 0;
 export function setSelinuxSecurityContext(path, context, noDereference = false) {
   if (smackRuntimeEnabled()) {
     const value = Buffer.from(String(context));
-    const errnoPointer = libc.symbols.__errno_location();
+    const errnoPointer = libc.symbols.errnoPointer();
     if (errnoPointer) libc.symbols.memset(errnoPointer, 0, 4);
     const setter = noDereference ? libc.symbols.lsetxattr : libc.symbols.setxattr;
     const result = setter(cstrPath(path), cstr("security.SMACK64"), ptr(value), BigInt(value.byteLength), 0);
@@ -362,23 +363,23 @@ export async function touchSetPathTimes(path, atime, mtime, noDereference) {
 }
 
 export function touchSetPathTimesNative(path, atime, mtime, noDereference) {
-  const times = Buffer.alloc(32);
+  const times = Buffer.alloc(2 * abi.timespec_size);
   writeTimespec(times, 0, atime);
-  writeTimespec(times, 16, mtime);
+  writeTimespec(times, abi.timespec_size, mtime);
   return libc.symbols.utimensat(AT_FDCWD, cstrPath(path), times, noDereference ? AT_SYMLINK_NOFOLLOW : 0) === 0;
 }
 
 export function writeTimespec(buffer, offset, date) {
   if (date === TOUCH_NOW || date === TOUCH_OMIT) {
-    buffer.writeBigInt64LE(0n, offset);
-    buffer.writeBigInt64LE(BigInt(date === TOUCH_NOW ? 1_073_741_823 : 1_073_741_822), offset + 8);
+    buffer.writeBigInt64LE(0n, offset + abi.timespec_tv_sec);
+    buffer.writeBigInt64LE(BigInt(date === TOUCH_NOW ? abi.UTIME_NOW : abi.UTIME_OMIT), offset + abi.timespec_tv_nsec);
     return;
   }
   const total = dateAbsoluteNanoseconds(date);
   const sec = floorDivBigInt(total, 1_000_000_000n);
   const nsec = ((total % 1_000_000_000n) + 1_000_000_000n) % 1_000_000_000n;
-  buffer.writeBigInt64LE(sec, offset);
-  buffer.writeBigInt64LE(nsec, offset + 8);
+  buffer.writeBigInt64LE(sec, offset + abi.timespec_tv_sec);
+  buffer.writeBigInt64LE(nsec, offset + abi.timespec_tv_nsec);
 }
 
 export function dateAbsoluteNanoseconds(date) {

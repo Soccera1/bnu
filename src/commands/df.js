@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { abi } from "../shared/libc.js";
 import { ptr } from "bun:ffi";
 import { readFileSync } from "node:fs";
 import { realpath, stat, statfs } from "node:fs/promises";
@@ -135,7 +136,7 @@ export async function dfCmd(args) {
       // particular --sync promises that sync(2) precedes that query.
       // Keep the native probe so the ordering and kernel-facing semantics are
       // preserved, while retaining Bun's portable result decoding below.
-      const nativeStatfs = Buffer.alloc(120);
+      const nativeStatfs = Buffer.alloc(abi.statfs_size);
       libc.symbols.statfs(cstrPath(target), ptr(nativeStatfs));
       fs = await statfs(target);
     } catch (error) {

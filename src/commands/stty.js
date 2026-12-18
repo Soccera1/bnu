@@ -1,22 +1,32 @@
 #!/usr/bin/env bun
 
-import { FFIType, linkSymbols, ptr } from "bun:ffi";
+import { abi, interposedFunctions } from "../shared/libc.js";
+import { ptr } from "bun:ffi";
 import { open } from "node:fs/promises";
 import { libc, localeQuotedDiagnostic, localeQuotedEscapedDiagnostic, normalizeLongOptionByPrefix, systemErrorMessage } from "../shared/common.js";
 import { UsageError, fail, stdout } from "../shared/diagnostics.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
-export const TCSANOW = 0;
+export const TCSANOW = abi.TCSANOW;
 
-export const TCSADRAIN = 1;
+export const TCSADRAIN = abi.TCSADRAIN;
 
-export const TIOCGWINSZ = 0x5413;
+export const TIOCGWINSZ = abi.TIOCGWINSZ;
 
-export const TIOCSWINSZ = 0x5414;
+export const TIOCSWINSZ = abi.TIOCSWINSZ;
 
-export const TERMIOS_SIZE = 60;
+export const TERMIOS_SIZE = abi.termios_size;
 
-export const TERMIOS_OFFSETS = { iflag: 0, oflag: 4, cflag: 8, lflag: 12, line: 16, cc: 17, ispeed: 52, ospeed: 56 };
+export const TERMIOS_OFFSETS = {
+  iflag: abi.termios_c_iflag,
+  oflag: abi.termios_c_oflag,
+  cflag: abi.termios_c_cflag,
+  lflag: abi.termios_c_lflag,
+  line: abi.termios_c_line,
+  cc: abi.termios_c_cc,
+  ispeed: abi.termios_c_ispeed,
+  ospeed: abi.termios_c_ospeed,
+};
 
 export const STTY_CC = { intr: 0, quit: 1, erase: 2, kill: 3, eof: 4, eol: 11, eol2: 16, swtch: 7, start: 8, stop: 9, susp: 10, rprnt: 12, werase: 14, lnext: 15, discard: 13, min: 6, time: 5 };
 
@@ -57,12 +67,7 @@ export let sttyTermiosApi;
 
 export function sttyInterposedTermiosApi() {
   if (sttyTermiosApi) return sttyTermiosApi;
-  const symbols = {};
-  for (const name of ["cfsetispeed", "cfsetospeed"]) {
-    const address = libc.symbols.dlsym(0, ptr(Buffer.from(`${name}\0`)));
-    symbols[name] = { ptr: address, args: [FFIType.ptr, FFIType.u32], returns: FFIType.i32 };
-  }
-  sttyTermiosApi = linkSymbols(symbols).symbols;
+  sttyTermiosApi = interposedFunctions(["cfsetispeed", "cfsetospeed"]);
   return sttyTermiosApi;
 }
 
@@ -72,6 +77,7 @@ export async function sttyCmd(args) {
   const { opts, operands } = parseSttyArgs(args);
   validateSttyOutputStyle(opts, operands);
   validateSttyOperands(operands);
+  if (!TERMIOS_SIZE) return fail("stty", "unsupported terminal ABI");
   const target = opts.F ?? opts.file;
   let targetHandle = null;
   let fd = 0;

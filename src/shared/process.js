@@ -106,7 +106,7 @@ export function execCommand(command, options = {}) {
   } else {
     libc.symbols.execvp(file, ptr(argv));
   }
-  const errnoPointer = libc.symbols.__errno_location();
+  const errnoPointer = libc.symbols.errnoPointer();
   const errno = errnoPointer ? read.i32(errnoPointer, 0) : 0;
   return {
     errno,

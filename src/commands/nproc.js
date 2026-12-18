@@ -97,6 +97,7 @@ export function nprocSchedulerUsesQuota() {
   } catch {
     // Fall through to libc on systems without Linux procfs.
   }
+  if (!libc.symbols.sched_getscheduler) return false;
   const policy = libc.symbols.sched_getscheduler(0);
   return ![-1, 1, 2, 6].includes(policy);
 }

@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { abi } from "../shared/libc.js";
 import { CString, ptr } from "bun:ffi";
 import { cstr, cstrPath, invalidOptionMessage, libc, processSecurityContext, selinuxAllocatedString, selinuxApi, selinuxRuntimeEnabled } from "../shared/common.js";
 import { InvocationError, fail, stderr, stdout } from "../shared/diagnostics.js";
@@ -133,13 +134,14 @@ export function clearExecSecurityContext(api) {
 }
 
 export function lsmSetExecSecurityContext(context) {
+  if (abi.__NR_lsm_set_self_attr === undefined) return false;
   const encoded = context == null ? Buffer.alloc(0) : Buffer.from(`${context}\0`);
   const record = Buffer.alloc(32 + encoded.length);
   record.writeBigUInt64LE(101n, 0);
   record.writeBigUInt64LE(BigInt(record.length), 16);
   record.writeBigUInt64LE(BigInt(encoded.length), 24);
   encoded.copy(record, 32);
-  return Number(libc.symbols.syscall(460, 101, ptr(record), record.length, 0)) === 0;
+  return Number(libc.symbols.syscall(abi.__NR_lsm_set_self_attr, 101, ptr(record), record.length, 0, 0)) === 0;
 }
 
 export function normalizeRunconArgs(args) {

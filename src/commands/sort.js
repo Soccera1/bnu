@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { abi } from "../shared/libc.js";
 import { read, toArrayBuffer } from "bun:ffi";
 import { closeSync, openSync, unlinkSync, writeSync } from "node:fs";
 import { stat, writeFile } from "node:fs/promises";
@@ -878,9 +879,9 @@ export function humanSuffixOrder(suffix) {
   return suffixIndex === -1 ? 0 : suffixIndex + 1;
 }
 
-export const LC_TIME = 2;
+export const LC_TIME = abi.LC_TIME;
 
-export const ABMON_1 = (LC_TIME << 16) + 14;
+export const ABMON_1 = abi.ABMON_1;
 
 export const ENGLISH_ABBREVIATED_MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 

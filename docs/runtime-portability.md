@@ -30,89 +30,67 @@ and `dist/runtime/` are Bun-targeted bundles; building them does not remove the
 Bun or native-library requirements. The Node-targeted npm launcher only locates
 and starts Bun.
 
-### Bun FFI and `libc.so.6`
+### Generated libc bindings
 
-Every original Coreutils command except `echo` imports `src/shared/common.js`, directly or through
-a shared command-family module. That module eagerly imports `bun:ffi` and calls:
+Commands that import `src/shared/common.js` load Bun FFI and the profile for
+the running Bun binary, including on help and version paths. The top-level
+launcher help, version and `echo` can run without the libc module.
+`src/shared/libc.js` resolves the thread-local errno accessor up front so that
+a first lookup cannot overwrite a pending error. Other functions are bound
+and cached on first use. For example, `wc` can run without inotify or xattrs.
 
-```js
-dlopen("libc.so.6", { /* the complete BNU libc symbol table */ })
+| Bun target | Library | Scope |
+|---|---|---|
+| Linux x64 and arm64, glibc | `libc.so.6` | Primary Linux target |
+| Linux x64 and arm64, musl | `libc.so` | Linux bindings, with differences in regex and locale behavior |
+| Darwin x64 and arm64 | `/usr/lib/libSystem.B.dylib` | Experimental POSIX subset, no Linux-only bindings |
+
+Linux selection uses Bun's `process.report.getReport().header.glibcVersionRuntime`.
+The two Linux variants assume a glibc or musl build of Bun. A glibc symlink
+is unnecessary for musl. All profiles target little-endian 64-bit systems.
+Generating a profile alone does not establish command compatibility.
+
+### Regenerating and verifying profiles
+
+The repository includes generated JavaScript in `src/abi/`. A normal
+`bun run build` copies these files to `dist/abi/` alongside the command
+bundles. Keep that directory with the commands. Users need no C compiler,
+installation hook or additional BNU shared library.
+
+```sh
+# Regenerate all six profiles and bundle the package using Zig 0.15.2.
+bun run build:abi
+# Check the committed profiles without rewriting them.
+bun run generate:abi --check
+# Regenerate just the current target using clang++ and local development headers.
+bun run generate:abi --host
+bun test tests/libc.test.js
 ```
 
-Consequently, those Coreutils commands have these hard startup
-requirements, including when invoked with only `--help` or `--version`:
+Edit `scripts/libc/probe.cpp` to add a declaration, constant or field.
+The probe uses C++17 templates to inspect libc header declarations. The
+generator reads symbol references, type tags and compiler-evaluated
+constants from LLVM IR. Cross-generation needs no emulator. The host option
+assumes Clang targets the same ABI as Bun and has recent platform headers.
+Check generated changes before committing a host-specific build.
 
-- Bun's `bun:ffi` module (`dlopen`, `linkSymbols`, pointers, native reads, and
-  C strings);
-- a loadable `libc.so.6` exporting the complete symbol table declared in
-  `src/shared/common.js`, including the non-standard but cross-libc
-  `__errno_location` interface and Linux-facing functions such as `statx`,
-  `renameat2`, and the inotify calls;
-- the Linux constants and native layouts assumed by the FFI callers.
+The compiler supplies the fixed portions of variadic signatures. Review
+the argument lists in `scripts/libc/generate.js` before adding a new
+`fcntl`, `ioctl` or `syscall` call. The generated `fcntl` shape covers
+`F_GETFL` alone. Linux syscall numbers come from target headers. BNU uses
+the kernel directly for `capget` and when `renameat2` or `statx` wrappers
+are missing. The kernel and filesystem must still support the operation.
 
-The literal filename is a loader contract, not proof that the loaded library is
-glibc. A non-glibc libc exposed through a `libc.so.6` symlink can pass this
-stage if it exports every requested symbol. The symlink alone is not enough:
-the calling convention, integer widths, constants, structures, loader
-interposition, and behavior used by a command must also be compatible. BNU has
-not yet recorded the complete test matrix on such a configuration.
+The POSIX regex adapter allocates the target's opaque regex storage and
+match records. Without `REG_STARTEND` it searches NUL-delimited segments,
+preserving byte offsets and avoiding new anchor boundaries. A single match
+cannot span a NUL on that path. Locale data, collation and regex extensions
+also depend on the host libc.
 
-The exceptions are narrowly scoped:
-
-| Invocation | Native FFI loaded? | Remaining requirements |
-|---|---:|---|
-| `bun src/commands/echo.js ...` | No | Bun, Node-compatible `process` and `node:fs`, and the shared CLI modules |
-| `bun bin/bnu.js echo ...` | No | Same as above, plus the multi-call launcher's Node-compatible path/filesystem APIs |
-| `bun bin/bnu.js --help` or `--version` | No | Bun and the launcher's/shared CLI APIs |
-| Any other original Coreutils command, including its help/version path | Yes | Bun FFI, a compatible library resolved as `libc.so.6`, and the requirements below when the corresponding behavior is used |
-
-The added text, diff and archive families also import the shared libc module.
-The binutils readers and wget use a smaller Node/Bun API surface; `as` and
-disassembly load libLLVM on demand, C++ demangling loads the C++ ABI library,
-and `grep -P` loads PCRE2. See [Extended utilities](extended-utilities.md) for
-the command-specific dependencies. ELF/PE/Mach-O target support describes
-object-file processing, not supported host operating systems.
-
-Moving or lazily loading the native table would change this boundary. Until
-then, a command-specific entry that happens not to call a libc function still
-cannot start without the table.
-
-### `libc.so.6` versus glibc-specific behavior
-
-The native calls fall into different portability classes:
-
-| Class | Interfaces | Meaning for another Linux libc |
-|---|---|---|
-| Filename assumption | `dlopen("libc.so.6", ...)` | `libc.so.6` is the name BNU opens. A symlink or equivalent loader mapping can satisfy the name; this does not require the loaded implementation to be glibc. |
-| ISO C, POSIX, XSI, or widely implemented Unix interfaces | `memset`, `chdir`, `chmod`, `clock_settime`, `dlsym`, `execve`, `execvp`, `fcntl`, `ioctl`, `lseek`, `kill`, `mkfifo`, `mknod`, `poll`, `signal`, `setuid`, `setgid`, `setgroups`, `opendir`, `readdir`, `closedir`, `getpriority`, `setpriority`, `sched_getscheduler`, `setlocale`, `nl_langinfo`, `strcoll`, `sync`, `truncate`, `utimensat`, and the termios calls | These calls do not intrinsically require glibc. They can work through another libc with compatible exported symbols and types. Some are optional POSIX/XSI interfaces or common extensions rather than ISO C. |
-| Linux-specific or non-standard libc wrappers | `chroot`, `renameat2`, `sethostname`, `statfs`, `statx`, inotify, `capget`, and xattr calls | These require the corresponding Linux-compatible interface and a libc that exports the wrapper. They are not necessarily glibc-specific. Older or smaller libcs may omit a wrapper even when the kernel has the syscall. |
-| Non-standard compatibility symbol | `__errno_location` | BNU calls this symbol directly. glibc exports it, but compatible Linux libcs can and do export the same interface; its presence is a symbol-level requirement, not sufficient evidence of glibc. |
-| Dynamic-loader/interposition behavior | `dlsym(0, ...)` and `linkSymbols` in copy/move, SELinux, `dd`, `rm`, and `stty` paths | The alternative loader must give compatible `RTLD_DEFAULT`-style lookup and `LD_PRELOAD` interposition semantics. Merely exporting the base symbol may not cover these paths. |
-| Direct layout interpretation | `struct dirent`, `statx`, `statfs`, termios, and selected `struct stat` buffers | These are primarily Linux and architecture ABI assumptions. They can match across glibc and another Linux libc, but each layout must be verified; the libc name does not decide compatibility. |
-| glibc-oriented host data | The hard-coded 384-byte little-endian `/var/run/utmp` parser | `pinky`, `uptime`, `users`, and `who` assume the tested glibc/Linux record layout. This is a genuine libc/data-format compatibility risk even if all FFI symbols load. |
-
-No FFI symbol is requested with a `GLIBC_*` symbol version, and most of the
-table consists of standardized or Linux-wide entry points. Thus "loads
-`libc.so.6`" and "requires glibc behavior" are not synonyms. glibc remains the
-supported/tested baseline; another libc is compatible only to the extent that
-it passes the symbol, ABI, semantic, and command tests.
-
-The current FFI declarations also use 64-bit types for several C `size_t`,
-`unsigned long`, pointer-sized, and syscall arguments, while multiple decoded
-buffers assume little-endian fields. A 64-bit little-endian Linux libc is much
-closer to the current contract than a 32-bit or big-endian target, regardless
-of whether either uses glibc.
-
-For an alternative libc, check these boundaries separately:
-
-1. Bun itself must be built for and runnable with that libc.
-2. `libc.so.6` must resolve to the intended implementation.
-3. Every symbol in the eager table must resolve, even if the selected command
-   never calls it.
-4. The command's C types, constants, structures, dynamic-loader behavior, and
-   kernel interfaces must match.
-5. The relevant local and GNU command tests must pass. Successful module
-   loading proves only the first part of compatibility.
+Copy, directory traversal, `dd` and terminal operations that use
+`LD_PRELOAD` interposition still look up symbols through `dlsym` and
+`linkSymbols`. SELinux, LLVM, C++ demangling and PCRE2 remain separate
+optional libraries. See [Extended utilities](extended-utilities.md).
 
 ## Bun-specific APIs by behavior
 
@@ -135,16 +113,14 @@ behavior.
 
 ## Native and Linux interfaces by command
 
-The following table lists command-specific native behavior. The shared eager
-libc load described above still applies to all non-`echo` commands even when a
-listed feature is not exercised.
+The following table lists command-specific native behavior.
 
 | Interface or ABI assumption | Commands or options | Portability class | Behavior if unavailable |
 |---|---|---|---|
 | `execve`, `execvp`, `chdir`, signal state, and Bun child processes | `chroot`, `env`, `nice`, `nohup`, `runcon`, `stdbuf`, `timeout` | Cross-libc Unix interfaces | These commands cannot faithfully run their child command. `nohup` additionally requires `/bin/sh`. |
 | UID/GID, group, root-directory, hostname, priority, signal, and clock syscalls | `chroot`, `hostname`, `nice`, `kill`, `timeout`, `date --set` | Cross-libc POSIX/Linux interfaces | The operation fails when the syscall or necessary privilege is absent. |
 | Linux `statx` layout for nanosecond timestamps | `cp`, `date --reference`, `du --time`, `install`/`ginstall`, `ls`/`dir`/`vdir` time modes, `stat`, `touch` | Linux/architecture ABI, not inherently glibc | BNU usually falls back to Bun/Node bigint stat data, which can have different precision or fields. |
-| Linux `struct dirent` offsets and `opendir`/`readdir` | `ls`, `dir`, `vdir`, and recursive `rm` | Linux/architecture ABI, not inherently glibc | The hard-coded Linux layout is required for byte-exact filenames and directory traversal. |
+| Linux `struct dirent` offsets and `opendir`/`readdir` | `ls`, `dir`, `vdir`, and recursive `rm` | Linux/architecture ABI, not inherently glibc | Directory traversal copies filename bytes using the generated offsets. |
 | Linux termios layout, baud constants, and `TIOC*` ioctl values | `stty` | Linux/architecture ABI, not inherently glibc | `stty` is ABI-specific and is not portable to a different termios layout. |
 | `lseek`, `poll`, `fcntl`, and file-descriptor behavior | `cat`, `head`, `tail`, `tac`, `tee`, and shared streaming/text paths | Cross-libc POSIX interfaces | Seek optimizations, nonblocking handling, and follow behavior can fail or differ. |
 | Block-device and sparse/reflink ioctls (`BLKGETSIZE64`, `FICLONE`) plus `SEEK_DATA`/`SEEK_HOLE` | `dd`; `cp` and cross-filesystem `mv` | Linux kernel/filesystem ABI | The relevant block-device, reflink, or sparse-file operation is unavailable; options that permit fallback may use an ordinary copy. |
@@ -154,11 +130,9 @@ listed feature is not exercised.
 | Tested glibc/Linux 384-byte little-endian `utmp` record layout and `/var/run/utmp` | `pinky`, `uptime`, `users`, `who` | libc/data-format sensitive | Other `utmp` layouts are decoded incorrectly or produce no records. `uptime` can use `/proc/stat` only for its default-file boot-time fallback. |
 | Linux capabilities and `security.*` extended attributes | Color/context/mode output in `ls`/`dir`/`vdir`; context and metadata operations below | Linux kernel/filesystem feature, not inherently glibc | Output or preservation is incomplete when the kernel or filesystem lacks the relevant xattrs. |
 
-Several constants and buffer offsets are encoded directly rather than obtained
-from platform headers. In particular, `stty`, native directory reads, `utmp`,
-`statx`, `statfs` filesystem IDs, Linux security syscalls, device-number
-encoding, and ioctl requests must be audited before claiming support for a new
-OS, libc, or CPU ABI.
+Some assumptions remain outside the generator, including Linux terminal flag
+and baud tables, device-number encoding, security record formats and the
+on-disk utmp layout. Audit these separately when adding a target.
 
 ## Security modules, ACLs, and extended attributes
 
@@ -175,7 +149,7 @@ filesystem:
 
 Detection may also consult `/sys/fs/selinux`, `/sys/fs/smackfs`,
 `/sys/kernel/security/lsm`, `/proc/self/attr/current`, `getenforce`, and `ps`.
-Missing fallback tools do not make the eager libc FFI requirement optional.
+Missing fallback tools can affect command behavior even when the libc bindings load.
 
 ## External programs and files
 
@@ -220,11 +194,8 @@ a JavaScript engine.
 Before describing a new runtime or platform as supported:
 
 1. Replace or provide every Bun and Node-compatible API listed above.
-2. Make the libc loader platform-aware and lazy enough that unrelated commands
-   do not inherit unavailable symbols.
-3. Replace hard-coded Linux constants, syscall numbers, and structure layouts
-   with definitions verified for the target OS, libc, architecture, and
-   endianness.
+2. Add a libc target and verify symbol lookup and variadic calling conventions.
+3. Check generated values against target headers and audit remaining layout assumptions.
 4. Define fallbacks for `/proc`, `/sys`, `utmp`, account lookup, locales,
    security modules, ACLs, and xattrs.
 5. Run the local suite, relevant GNU command tests, and an environment matrix

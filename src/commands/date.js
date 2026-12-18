@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { abi } from "../shared/libc.js";
 import { stat } from "node:fs/promises";
 import { decodeSurrogateEscapedBytes, invalidOptionMessage, libc, localeQuotedDiagnostic, localeQuotedEscapedDiagnostic, lsEscapedName, normalizeLongOptionByPrefix, normalizeLongOptionsByPrefix, pathDisplayName, readAll, readStdinRecords, shellEscapeLsName, statAttachNanoseconds, systemErrorMessage, touchStatDate } from "../shared/common.js";
 import { UsageError, stderr, stdout } from "../shared/diagnostics.js";
@@ -105,10 +106,10 @@ export function setSystemClock(date) {
   const milliseconds = date.getTime();
   const seconds = Math.floor(milliseconds / 1000);
   const nanoseconds = date.__bnuNanoseconds ?? ((milliseconds % 1000 + 1000) % 1000) * 1_000_000;
-  const timespec = Buffer.alloc(16);
-  timespec.writeBigInt64LE(BigInt(seconds), 0);
-  timespec.writeBigInt64LE(BigInt(nanoseconds), 8);
-  return libc.symbols.clock_settime(0, timespec) === 0;
+  const timespec = Buffer.alloc(abi.timespec_size);
+  timespec.writeBigInt64LE(BigInt(seconds), abi.timespec_tv_sec);
+  timespec.writeBigInt64LE(BigInt(nanoseconds), abi.timespec_tv_nsec);
+  return libc.symbols.clock_settime(abi.CLOCK_REALTIME, timespec) === 0;
 }
 
 export function dateUsesGregorianFormat(opts) {

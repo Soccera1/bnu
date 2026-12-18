@@ -24,14 +24,22 @@ jobs:
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
 
+      - name: Set up Zig for libc binding generation
+        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: "0.15.2"
+
       - name: Set up Node for npm
         uses: actions/setup-node@v4
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Build optimized package
-        run: bun run build
+      - name: Generate libc bindings and build optimized package
+        run: bun run build:abi
+
+      - name: Test generated libc bindings
+        run: bun test tests/libc.test.js
 
       - name: Choose daily version
         id: release

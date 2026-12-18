@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
 
+import { abi } from "../shared/libc.js";
 import { constants as fsConstants } from "node:fs";
 import { access, lstat, readdir, rename, rm } from "node:fs/promises";
 import { join, basename as pathBasename, resolve } from "node:path";
@@ -9,7 +10,7 @@ import { UsageError, stderr, stdout } from "../shared/diagnostics.js";
 import { confirmRemoval, errnoMessage, modeString, restoreSelinuxSecurityContext } from "../shared/filesystem.js";
 import { defineCommand, runAsMain } from "../shared/command.js";
 
-export const RENAME_EXCHANGE = 2;
+export const RENAME_EXCHANGE = abi.RENAME_EXCHANGE;
 
 export const MV_LONG_OPTIONS = ["backup", "debug", "exchange", "force", "interactive", "no-clobber", "no-copy", "strip-trailing-slashes", "suffix", "target-directory", "no-target-directory", "update", "verbose", "context", "help", "version"];
 
@@ -166,7 +167,8 @@ export async function mvExchangePair(src, target, opts, securityContext) {
       throw error;
     });
     const targetInfo = await lstat(target);
-    if (libc.symbols.renameat2(AT_FDCWD, cstrPath(src), AT_FDCWD, cstrPath(target), RENAME_EXCHANGE) !== 0) {
+    if (!libc.symbols.renameat2 ||
+        libc.symbols.renameat2(AT_FDCWD, cstrPath(src), AT_FDCWD, cstrPath(target), RENAME_EXCHANGE) !== 0) {
       throw new UsageError(`cannot exchange '${src}' and '${target}': Operation not supported`);
     }
     if (securityContext.restoreContext) {

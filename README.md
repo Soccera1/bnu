@@ -31,15 +31,15 @@ source and does not provide its internal C interfaces.
 ## Requirements
 
 Running BNU from this repository requires Bun and its Node compatibility APIs.
-BNU is not runtime-neutral JavaScript: the original Coreutils commands except `echo`
-load Bun's native FFI and a library resolved as `libc.so.6` at module
-initialization. This applies even to those commands' `--help` and `--version`
-paths. glibc Linux is the tested baseline, but the FFI calls do not all
-intrinsically require glibc: another Linux libc can potentially work when it is
-available under that name and supplies the complete symbol and ABI contract.
-Other command behavior can additionally require Linux `/proc` or `/sys`, fixed
-native ABI layouts, extended attributes, ACLs, inotify, security modules,
+BNU ships generated Bun FFI bindings for x64 and arm64 Linux with glibc or
+musl. glibc Linux remains the tested baseline. Experimental macOS bindings
+cover a subset of POSIX calls. Linux-specific behavior can still require
+`/proc`, `/sys`, extended attributes, ACLs, inotify, security modules,
 external helper programs, or elevated privileges.
+
+The checked-in bindings need no compiler at runtime. `bun run build` packages
+them with the commands. Use `bun run build:abi` with Zig 0.15.2 to regenerate
+all targets, or `bun run generate:abi --host` with Clang for the local ABI.
 
 See [Runtime and platform requirements](docs/runtime-portability.md) for the
 load-time boundary and a command/option compatibility matrix. Ordinary

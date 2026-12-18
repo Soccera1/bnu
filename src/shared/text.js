@@ -1,16 +1,17 @@
+import { abi } from "./libc.js";
 import { fstatSync, readSync, statSync } from "node:fs";
 import { mkdtemp, open, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SEEK_CUR, displayWidth, libc, pathDisplayName, shellEscapeLsName } from "./common.js";
 import { stdout } from "./diagnostics.js";
 
-export const POLLOUT = 0x004;
+export const POLLOUT = abi.POLLOUT;
 
-export const POLLERR = 0x008;
+export const POLLERR = abi.POLLERR;
 
-export const POLLHUP = 0x010;
+export const POLLHUP = abi.POLLHUP;
 
-export const POLLNVAL = 0x020;
+export const POLLNVAL = abi.POLLNVAL;
 
 export async function spoolInputToTemporaryFile(input, prefix, initialChunks = []) {
   const base = process.env.TMPDIR || "/tmp";
@@ -157,9 +158,9 @@ export function fdIsSeekable(fd) {
 }
 
 export function pollFd(fd, events, timeout = 0) {
-  const pollfd = Buffer.alloc(8);
-  pollfd.writeInt32LE(fd, 0);
-  pollfd.writeInt16LE(events, 4);
-  if (libc.symbols.poll(pollfd, 1n, timeout) <= 0) return 0;
-  return pollfd.readInt16LE(6);
+  const pollfd = Buffer.alloc(abi.pollfd_size);
+  pollfd.writeInt32LE(fd, abi.pollfd_fd);
+  pollfd.writeInt16LE(events, abi.pollfd_events);
+  if (libc.symbols.poll(pollfd, 1, timeout) <= 0) return 0;
+  return pollfd.readInt16LE(abi.pollfd_revents);
 }

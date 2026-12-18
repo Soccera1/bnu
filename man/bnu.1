@@ -40,19 +40,12 @@ BNU targets Bun on Linux; ordinary ECMAScript support is not sufficient.  All
 commands use Bun extensions and Node-compatible APIs.  glibc Linux is the
 tested baseline.
 .PP
-Every command except
-.B echo
-eagerly loads Bun's
+Commands using Bun's
 .B bun:ffi
-module and
-.BR libc.so.6 ,
-including for its
-.B \-\-help
-and
-.B \-\-version
-paths.  The filename does not by itself require the loaded implementation to
-be glibc: another Linux libc exposed under that name can work if it supplies
-the complete symbol, calling-convention, layout, and behavior contract.
+load generated libc bindings for the running platform.
+Linux bindings cover glibc and musl on x86-64 and AArch64.
+The errno accessor loads at initialization.  Other libc symbols resolve on
+first use.  Experimental macOS bindings cover a subset of POSIX calls.
 Command-specific behavior can additionally require Linux
 .BR /proc ,
 .BR /sys ,
